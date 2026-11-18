@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zona Segura - Registrar incidente</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Leaflet CSS (mapa real, gratis, sin API key) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        .location-map {
+            height: 220px;
+            border-radius: 14px;
+            margin-top: 10px;
+            overflow: hidden;
+            border: 1px solid #edf1f7;
+            position: relative;
+            isolation: isolate;
+            z-index: 0;
+        }
+
+        .location-hint {
+            display: block;
+            margin-top: 6px;
+            font-size: 0.78rem;
+            color: #5d6a85;
+        }
+
+        .photo-preview-wrapper {
+            position: relative;
+            margin-top: 12px;
+        }
+
+        .photo-preview-wrapper img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1px solid #edf1f7;
+            display: block;
+        }
+
+        .photo-preview-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .photo-change-button,
+        .photo-remove-button {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #d8deee;
+            background: #fff;
+            color: #4b3fdb;
+            transition: background 0.15s ease;
+        }
+
+        .photo-change-button:hover {
+            background: #f3f1ff;
+        }
+
+        .photo-remove-button {
+            color: #d64545;
+            border-color: #f3d6d6;
+        }
+
+        .photo-remove-button:hover {
+            background: #fdf1f1;
+        }
+
+        .upload-buttons-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .upload-button-secondary {
+            background: #ffffff !important;
+            color: #4b3fdb !important;
+            border: 1px solid #d8deee;
+        }
+
+        .upload-button-secondary:hover {
+            background: #f3f1ff !important;
+        }
+
+        #photoCamera,
+        #photoGallery {
+            display: none;
+        }
+    </style>
+
+</head>
+
+
+<body class="home-body">
+
+
+    <header class="navbar">
+
+        <div class="navbar-left">
+
+            <img src="img/logo.png" class="logo" alt="Zona Segura">
+
+            <span class="logo-text">Zona Segura</span>
+
+        </div>
+
+        <nav class="navbar-links">
+
+            <a href="inicio.html" class="nav-link">
+                🏠 Inicio
+            </a>
+
+            <a href="mis-reportes.html" class="nav-link">
+                📋 Mis reportes
+            </a>
+
+            <a href="mapa.html" class="nav-link">
+                🗺️ Mapa
+            </a>
+
+            <a href="reportes.html" class="nav-link">
+                🔎 Reportes cercanos
+            </a>
+
+        </nav>
+
+
+        <a
+    href="perfil.html"
+    class="user-menu"
+>
+
+    <div class="user-avatar">
+        👤
+    </div>
+
+    <span>Hola</span>
+
+    <span class="arrow">⌄</span>
+
+</a>
+
+    </header>
+
+
+
+    <main class="report-container">
+
+
+        <div class="report-title">
+
+            <a href="inicio.html" class="back-button">
+                ←
+            </a>
+
+            <div>
+
+                <h1>
+                    Registrar incidente
+                </h1>
+
+                <p>
+                    Ayúdanos a identificar problemas en tu comunidad.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <section class="report-layout">
+
+
+            <div class="report-form-card">
+
+                <form id="reportForm">
+
+
+                    <div class="report-field">
+
+                        <label for="category">
+                            Categoría del problema
+                        </label>
+
+                        <select id="category" required>
+
+                            <option value="">
+                                Selecciona una categoría
+                            </option>
+
+                            <option value="baches">
+                                🚧 Baches
+                            </option>
+
+                            <option value="calles">
+                                🛣️ Calles en mal estado
+                            </option>
+
+                            <option value="alumbrado">
+                                💡 Alumbrado público
+                            </option>
+
+                            <option value="basura">
+                                🗑️ Basura acumulada
+                            </option>
+
+                            <option value="agua">
+                                💧 Fugas de agua
+                            </option>
+
+                            <option value="seguridad">
+                                ⚠️ Zona peligrosa
+                            </option>
+
+                            <option value="otros">
+                                📌 Otros
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <div class="report-field">
+
+                        <label for="description">
+                            Descripción del incidente
+                        </label>
+
+                        <textarea
+                            id="description"
+                            rows="5"
+                            maxlength="300"
+                            placeholder="Describe qué sucede, dónde ocurre y cualquier detalle que pueda ayudar..."
+                            required
+                        ></textarea>
+
+                        <span class="character-count">
+                            Máximo 300 caracteres
+                        </span>
+
+                    </div>
+
+
+
+                    <div class="report-field">
+
+                        <label for="location">
+                            📍 Ubicación del incidente
+                        </label>
+
+                        <div class="location-input">
+
+                            <input
+                                type="text"
+                                id="location"
+                                placeholder="Ej. Calle Principal, Col. Centro"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                id="locationButton"
+                                title="Usar mi ubicación actual"
+                            >
+                                📍
+                            </button>
+
+                        </div>
+
+                        <small>
+                            Indica el lugar donde encontraste el problema, o marca el punto exacto en el mapa.
+                        </small>
+
+                        <div id="locationMap" class="location-map"></div>
+
+                        <span class="location-hint">
+                            Haz clic en el mapa para marcar el punto exacto. Puedes arrastrar el marcador para ajustarlo.
+                        </span>
+
+                    </div>
+
+
+
+                    <div class="report-field">
+
+                        <label>
+                            📷 Fotografía como evidencia
+                        </label>
+
+                        <div class="photo-upload" id="photoUploadBox">
+
+                            <div class="upload-icon">
+                                📷
+                            </div>
+
+                            <p>
+                                Agrega una fotografía del incidente
+                            </p>
+
+                            <span>
+                                JPG, PNG o JPEG
+                            </span>
+
+                            <div class="upload-buttons-row">
+
+                                <label
+                                    for="photoCamera"
+                                    class="upload-button"
+                                >
+                                    📷 Tomar foto
+                                </label>
+
+                                <label
+                                    for="photoGallery"
+                                    class="upload-button upload-button-secondary"
+                                >
+                                    🖼️ Elegir de galería
+                                </label>
+
+                            </div>
+
+                            <!-- capture="environment" fuerza que se abra la cámara
+                                 directamente en celulares (sobre todo Android) -->
+                            <input
+                                type="file"
+                                id="photoCamera"
+                                accept="image/*"
+                                capture="environment"
+                            >
+
+                            <input
+                                type="file"
+                                id="photoGallery"
+                                accept="image/png, image/jpeg, image/jpg"
+                            >
+
+                        </div>
+
+                        <div
+                            id="photoPreview"
+                            class="photo-preview"
+                        ></div>
+
+                    </div>
+
+
+
+                    <div class="report-actions">
+
+                        <button
+                            type="button"
+                            class="cancel-button"
+                            onclick="window.location.href='inicio.html'"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="send-report-button"
+                        >
+                            📤 Enviar reporte
+                        </button>
+
+                    </div>
+
+
+                </form>
+
+            </div>
+
+
+
+            <aside class="report-info">
+
+
+                <div class="info-card-report">
+
+                    <div class="info-card-icon">
+                        💡
+                    </div>
+
+                    <h2>
+                        ¿Cómo hacer un buen reporte?
+                    </h2>
+
+                    <div class="tip">
+
+                        <span>1</span>
+
+                        <p>
+                            Selecciona la categoría que
+                            mejor describa el problema.
+                        </p>
+
+                    </div>
+
+
+                    <div class="tip">
+
+                        <span>2</span>
+
+                        <p>
+                            Explica claramente qué sucede
+                            y dónde se encuentra.
+                        </p>
+
+                    </div>
+
+
+                    <div class="tip">
+
+                        <span>3</span>
+
+                        <p>
+                            Agrega una fotografía para
+                            proporcionar evidencia.
+                        </p>
+
+                    </div>
+
+
+                    <div class="tip">
+
+                        <span>4</span>
+
+                        <p>
+                            Verifica la ubicación antes
+                            de enviar tu reporte.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="privacy-card">
+
+                    <span>🔒</span>
+
+                    <div>
+
+                        <h3>
+                            Tu información está protegida
+                        </h3>
+
+                        <p>
+                            Los datos del reporte serán
+                            utilizados para facilitar la
+                            identificación y seguimiento
+                            del incidente.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+            </aside>
+
+
+        </section>
+
+    </main>
+
+
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script type="module">
+
+        import {
+            auth,
+            db,
+            conTimeout,
+            collection,
+            addDoc,
+            serverTimestamp
+        } from "./firebase-config.js";
+
+        import { soloUsuarios } from "./autoridad-guard.js";
+
+        // Protege la página (solo usuarios normales pueden reportar;
+        // si entra una autoridad, la mandamos a su panel) y guarda
+        // el usuario actual para saber quién crea el reporte.
+        let usuarioActual = null;
+
+        soloUsuarios(({ user }) => {
+            usuarioActual = user;
+        });
+
+
+        // =====================================
+        // PREVISUALIZACIÓN DE FOTOGRAFÍA
+        // (comparten lógica los dos botones: Tomar foto y Elegir de galería)
+        // =====================================
+
+        const photoCamera =
+            document.getElementById("photoCamera");
+
+        const photoGallery =
+            document.getElementById("photoGallery");
+
+        const photoPreview =
+            document.getElementById("photoPreview");
+
+        const photoUploadBox =
+            document.getElementById("photoUploadBox");
+
+        // Guardamos aquí el archivo elegido, sin importar de cuál de los
+        // dos inputs vino (cámara o galería).
+        let archivoFotoSeleccionado = null;
+
+
+        function limpiarFoto() {
+            photoCamera.value = "";
+            photoGallery.value = "";
+            archivoFotoSeleccionado = null;
+            photoPreview.innerHTML = "";
+            photoUploadBox.style.display = "";
+        }
+
+
+        function manejarFotoSeleccionada(file) {
+
+            photoPreview.innerHTML = "";
+
+            if (!file) {
+                photoUploadBox.style.display = "";
+                return;
+            }
+
+            archivoFotoSeleccionado = file;
+
+            photoUploadBox.style.display = "none";
+
+            const wrapper =
+                document.createElement("div");
+            wrapper.className = "photo-preview-wrapper";
+
+            const image =
+                document.createElement("img");
+
+            image.src =
+                URL.createObjectURL(file);
+
+            image.alt =
+                "Vista previa de la fotografía";
+
+            const actions =
+                document.createElement("div");
+            actions.className = "photo-preview-actions";
+
+            const changeButton =
+                document.createElement("button");
+            changeButton.type = "button";
+            changeButton.className = "photo-change-button";
+            changeButton.textContent = "🔄 Cambiar fotografía";
+            changeButton.addEventListener("click", function () {
+                limpiarFoto();
+            });
+
+            const removeButton =
+                document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "photo-remove-button";
+            removeButton.textContent = "🗑️ Quitar fotografía";
+            removeButton.addEventListener("click", limpiarFoto);
+
+            actions.appendChild(changeButton);
+            actions.appendChild(removeButton);
+
+            wrapper.appendChild(image);
+            wrapper.appendChild(actions);
+
+            photoPreview.appendChild(wrapper);
+
+        }
+
+
+        photoCamera.addEventListener("change", function () {
+            manejarFotoSeleccionada(this.files[0]);
+        });
+
+        photoGallery.addEventListener("change", function () {
+            manejarFotoSeleccionada(this.files[0]);
+        });
+
+
+
+        // =====================================
+        // MINI MAPA PARA ELEGIR UBICACIÓN
+        // =====================================
+
+        const CENTRO_DEFECTO = [18.6516, -91.8075]; //Ciudad del Carmen, Campeche
+
+        let ubicacionSeleccionada = null; // {lat, lng}
+        let marcadorSeleccion = null;
+
+        const locationMap = L.map("locationMap").setView(CENTRO_DEFECTO, 13);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; colaboradores de OpenStreetMap"
+        }).addTo(locationMap);
+
+        locationMap.on("click", function (evento) {
+            colocarMarcador(evento.latlng.lat, evento.latlng.lng);
+        });
+
+        function colocarMarcador(lat, lng) {
+
+            ubicacionSeleccionada = { lat: lat, lng: lng };
+
+            if (marcadorSeleccion) {
+
+                marcadorSeleccion.setLatLng([lat, lng]);
+
+            } else {
+
+                marcadorSeleccion = L.marker([lat, lng], { draggable: true }).addTo(locationMap);
+
+                marcadorSeleccion.on("dragend", function () {
+                    const posicion = marcadorSeleccion.getLatLng();
+                    ubicacionSeleccionada = { lat: posicion.lat, lng: posicion.lng };
+                    rellenarDireccion(posicion.lat, posicion.lng);
+                });
+
+            }
+
+            rellenarDireccion(lat, lng);
+        }
+
+        function rellenarDireccion(lat, lng) {
+
+            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`;
+
+            fetch(url)
+                .then((respuesta) => respuesta.json())
+                .then((datos) => {
+                    if (datos && datos.display_name) {
+                        document.getElementById("location").value = datos.display_name;
+                    }
+                })
+                .catch(() => {});
+        }
+
+
+
+        // =====================================
+        // BOTÓN DE UBICACIÓN (usar mi ubicación actual)
+        // =====================================
+
+        const locationButton =
+            document.getElementById("locationButton");
+
+
+        locationButton.addEventListener("click", function () {
+
+            if (!navigator.geolocation) {
+                alert("Tu navegador no permite obtener tu ubicación. Marca el punto directamente en el mapa.");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (posicion) {
+                    const lat = posicion.coords.latitude;
+                    const lng = posicion.coords.longitude;
+                    locationMap.setView([lat, lng], 16);
+                    colocarMarcador(lat, lng);
+                },
+
+                function () {
+                    alert("No se pudo obtener tu ubicación. Marca el punto directamente en el mapa.");
+                }
+
+            );
+
+        });
+
+
+
+        // =====================================
+        // COMPRIMIR FOTOGRAFÍA (para que quepa en Firestore, sin usar
+        // Firebase Storage, que ahora requiere tarjeta/plan de pago).
+        // Redimensiona y comprime a JPEG usando un canvas.
+        // =====================================
+
+        function comprimirImagen(file, maxAncho, calidad) {
+            return new Promise((resolve, reject) => {
+
+                const lector = new FileReader();
+
+                lector.onload = (evento) => {
+
+                    const imagen = new Image();
+
+                    imagen.onload = () => {
+
+                        let ancho = imagen.width;
+                        let alto = imagen.height;
+
+                        if (ancho > maxAncho) {
+                            alto = Math.round(alto * (maxAncho / ancho));
+                            ancho = maxAncho;
+                        }
+
+                        const canvas = document.createElement("canvas");
+                        canvas.width = ancho;
+                        canvas.height = alto;
+
+                        const contexto = canvas.getContext("2d");
+                        contexto.drawImage(imagen, 0, 0, ancho, alto);
+
+                        resolve(canvas.toDataURL("image/jpeg", calidad));
+
+                    };
+
+                    imagen.onerror = () => reject(new Error("No se pudo procesar la imagen."));
+
+                    imagen.src = evento.target.result;
+
+                };
+
+                lector.onerror = () => reject(new Error("No se pudo leer el archivo."));
+
+                lector.readAsDataURL(file);
+
+            });
+        }
+
+        // Intenta varios niveles de compresión hasta que quepa cómodamente
+        // dentro del límite de 1 MB por documento de Firestore.
+        async function prepararFotoParaGuardar(file) {
+
+            const intentos = [
+                { maxAncho: 1000, calidad: 0.7 },
+                { maxAncho: 800, calidad: 0.6 },
+                { maxAncho: 600, calidad: 0.5 },
+                { maxAncho: 500, calidad: 0.4 }
+            ];
+
+            // Límite de seguridad: dejamos margen para el resto de los
+            // campos del reporte, muy por debajo del 1 MB real de Firestore.
+            const LIMITE_BYTES = 700 * 1024;
+
+            let resultado = null;
+
+            for (const intento of intentos) {
+                resultado = await comprimirImagen(file, intento.maxAncho, intento.calidad);
+                if (resultado.length <= LIMITE_BYTES) {
+                    return resultado;
+                }
+            }
+
+            throw new Error("La fotografía sigue siendo muy pesada incluso comprimida. Intenta con otra foto o recórtala antes de subirla.");
+        }
+
+
+        // =====================================
+        // ENVIAR Y GUARDAR REPORTE (Firestore, foto comprimida incluida)
+        // =====================================
+
+        const reportForm =
+            document.getElementById("reportForm");
+
+        const sendButton =
+            reportForm.querySelector(".send-report-button");
+
+
+        reportForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const category =
+                document.getElementById("category").value;
+
+            const description =
+                document.getElementById("description").value;
+
+            const location =
+                document.getElementById("location").value;
+
+            const photoFile =
+                archivoFotoSeleccionado;
+
+            if (category === "" || description === "" || location === "") {
+                alert("Por favor, completa los campos obligatorios.");
+                return;
+            }
+
+            if (!usuarioActual) {
+                alert("No se detectó tu sesión. Recarga la página e intenta de nuevo.");
+                return;
+            }
+
+            if (photoFile) {
+                // Límite generoso en el archivo original: se va a comprimir
+                // de todas formas antes de guardarse.
+                const maxSize = 10 * 1024 * 1024;
+                if (photoFile.size > maxSize) {
+                    alert("La fotografía es demasiado pesada (máximo 10 MB antes de comprimir).");
+                    return;
+                }
+            }
+
+            sendButton.disabled = true;
+
+            try {
+
+                // Si hay foto, la comprimimos y la guardamos como parte
+                // del mismo documento en Firestore (no usamos Firebase
+                // Storage porque ahora requiere una tarjeta vinculada).
+                let photoData = "";
+
+                if (photoFile) {
+                    photoData = await prepararFotoParaGuardar(photoFile);
+                }
+
+                const nuevoReporte = {
+                    category: category,
+                    description: description,
+                    location: location,
+                    date: new Date().toLocaleDateString("es-MX"),
+                    status: "Pendiente",
+                    photo: photoData,
+                    creadoPor: usuarioActual.uid,
+                    departamentoAsignado: null,
+                    responsable: null,
+                    ciudad: null,
+                    creadoEn: serverTimestamp()
+                };
+
+                if (ubicacionSeleccionada) {
+                    nuevoReporte.lat = ubicacionSeleccionada.lat;
+                    nuevoReporte.lng = ubicacionSeleccionada.lng;
+                }
+
+                await conTimeout(addDoc(collection(db, "reportes"), nuevoReporte));
+
+                alert("¡Reporte registrado correctamente!");
+
+                window.location.href = "mis-reportes.html";
+
+            } catch (error) {
+
+                console.error("Error al guardar el reporte:", error);
+
+                alert("No se pudo guardar el reporte: " + (error.message || error.code || error));
+
+            } finally {
+
+                sendButton.disabled = false;
+
+            }
+
+        });
+
+    </script>
+
+
+</body>
+
+</html>

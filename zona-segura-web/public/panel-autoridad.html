@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zona Segura - Panel de administrador</title>
+
+    <link rel="stylesheet" href="navbar.css?v=2">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="perfil.css">
+    <link rel="stylesheet" href="estilos-firebase.css">
+
+    <style>
+        .authority-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px 16px 60px;
+        }
+
+        .authority-header h1 {
+            margin: 0 0 4px;
+        }
+
+        .authority-header p {
+            margin: 0 0 24px;
+            color: #6b7280;
+        }
+
+        .report-card {
+            display: flex;
+            gap: 16px;
+            padding: 18px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        .report-card-photo {
+            width: 90px;
+            height: 90px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #f3f4f6;
+        }
+
+        .report-card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .report-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .report-card-top > div:first-child {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .report-card-top h3 {
+            margin: 0 0 4px;
+        }
+
+        .report-card-top p {
+            margin: 0;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .report-meta {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .estado-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .estado-Pendiente { background: #fef3c7; color: #92400e; }
+        .estado-En-atención { background: #dbeafe; color: #1e40af; }
+        .estado-Resuelto { background: #d1fae5; color: #065f46; }
+
+        .report-card-assign {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            border-top: 1px solid #f3f4f6;
+            padding-top: 12px;
+        }
+
+        .report-card-assign select,
+        .report-card-assign input {
+            padding: 8px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .report-card-assign button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #1e3a8a;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .report-card-assign button:hover {
+            background: #1e40af;
+        }
+
+        .report-card-assign .btn-eliminar-reporte {
+            background: #fdecec;
+            color: #d63b3b;
+        }
+
+        .report-card-assign .btn-eliminar-reporte:hover {
+            background: #fbdada;
+        }
+
+        .report-card-assign .input-nota {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #6b7280;
+            padding: 40px 0;
+        }
+
+        .filtros-panel {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .filtros-panel select {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+
+</head>
+
+<body class="home-body">
+
+
+    <!-- =========================
+         BARRA DE NAVEGACIÓN
+    ========================== -->
+
+    <header class="navbar">
+        <div class="navbar-left">
+            <img src="img/logo.png" class="logo">
+            <span class="logo-text">Zona Segura</span>
+        </div>
+        <nav class="navbar-links">
+            <a href="panel-autoridad.html" class="nav-link active">🛠️ Panel</a>
+            <a href="mapa.html" class="nav-link">🗺️ Mapa</a>
+            <a href="reportes.html" class="nav-link">📍 Reportes cercanos</a>
+        </nav>
+        <a href="perfil.html" class="user-menu">
+            <div class="user-avatar">
+                👤
+            </div>
+            <span id="navUserName">Hola</span>
+            <span class="arrow">⌄</span>
+        </a>
+    </header>
+
+
+    <main class="authority-container">
+
+        <section class="authority-header">
+            <h1>Panel de administrador</h1>
+            <p>Reportes ciudadanos registrados en Zona Segura.</p>
+        </section>
+
+        <p id="panelMessage" class="form-message"></p>
+
+        <section class="filtros-panel">
+            <select id="filtroEstado">
+                <option value="all">Todos los estados</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="En atención">En atención</option>
+                <option value="Resuelto">Resuelto</option>
+            </select>
+        </section>
+
+        <section id="listaReportes">
+            <p class="empty-state">Cargando reportes...</p>
+        </section>
+
+    </main>
+
+
+    <script type="module">
+
+        import {
+            auth,
+            db,
+            onAuthStateChanged,
+            doc,
+            getDoc,
+            updateDoc,
+            deleteDoc,
+            collection,
+            query,
+            orderBy,
+            onSnapshot
+        } from "./firebase-config.js";
+
+        let reportesCache = [];
+
+        const listaReportes = document.getElementById("listaReportes");
+        const navUserName = document.getElementById("navUserName");
+        const panelMessage = document.getElementById("panelMessage");
+        const filtroEstado = document.getElementById("filtroEstado");
+
+        function mostrarMensaje(texto, tipo) {
+            panelMessage.textContent = texto;
+            panelMessage.className = "form-message " + tipo;
+        }
+
+        // Mismas categorías que usas en reportes.html
+        const CATEGORIAS = {
+            baches: "Baches",
+            alumbrado: "Alumbrado público",
+            calles: "Calles en mal estado",
+            basura: "Basura",
+            agua: "Fugas de agua",
+            seguridad: "Zonas peligrosas",
+            otros: "Otros"
+        };
+
+
+        // =====================================
+        // PROTEGER LA PÁGINA: solo administradores
+        // =====================================
+
+        onAuthStateChanged(auth, async (user) => {
+
+            if (!user) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            try {
+
+                const snap = await getDoc(doc(db, "usuarios", user.uid));
+                const data = snap.exists() ? snap.data() : {};
+                const rol = (data.rol || "usuario").trim().toLowerCase();
+
+                if (rol !== "autoridad") {
+                    // Un usuario normal no debe poder ver este panel.
+                    window.location.href = "inicio.html";
+                    return;
+                }
+
+                navUserName.textContent = data.nombre ? data.nombre.split(" ")[0] : "Hola";
+
+                suscribirReportes();
+
+            } catch (error) {
+
+                console.error("No se pudo verificar el rol:", error);
+
+                mostrarMensaje("No se pudo verificar tu cuenta. Intenta recargar la página.", "error");
+
+            }
+
+        });
+
+
+        // =====================================
+        // ESCUCHAR REPORTES EN TIEMPO REAL (Firestore)
+        // =====================================
+
+        function suscribirReportes() {
+
+            const q = query(collection(db, "reportes"), orderBy("creadoEn", "desc"));
+
+            onSnapshot(q, (snapshot) => {
+
+                reportesCache = snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
+
+                renderizarReportes();
+
+            }, (error) => {
+
+                console.error("Error al escuchar reportes:", error);
+
+                mostrarMensaje("No se pudieron cargar los reportes.", "error");
+
+            });
+
+        }
+
+        function obtenerReportes() {
+            return reportesCache;
+        }
+
+
+        // =====================================
+        // RENDERIZAR
+        // =====================================
+
+        function renderizarReportes() {
+
+            const reportes = obtenerReportes();
+
+            if (reportes.length === 0) {
+                listaReportes.innerHTML = '<p class="empty-state">Todavía no hay reportes registrados.</p>';
+                return;
+            }
+
+            const filtro = filtroEstado.value;
+
+            let lista = reportes.filter(r => filtro === "all" || r.status === filtro);
+
+            if (lista.length === 0) {
+                listaReportes.innerHTML = '<p class="empty-state">No hay reportes con ese estado.</p>';
+                return;
+            }
+
+            listaReportes.innerHTML = "";
+
+            lista.forEach((reporte) => {
+                listaReportes.appendChild(crearTarjetaReporte(reporte));
+            });
+
+        }
+
+        filtroEstado.addEventListener("change", renderizarReportes);
+
+
+        function escapeHtml(texto) {
+            const div = document.createElement("div");
+            div.textContent = texto || "";
+            return div.innerHTML;
+        }
+
+
+        function crearTarjetaReporte(reporte) {
+
+            const card = document.createElement("div");
+            card.className = "report-card";
+
+            const nombreCategoria = CATEGORIAS[reporte.category] || reporte.category || "Sin categoría";
+
+            const claseEstado = "estado-" + (reporte.status || "Pendiente").replace(" ", "-");
+
+            const fotoHtml = reporte.photo
+                ? `<img src="${reporte.photo}" class="report-card-photo" alt="Foto del incidente">`
+                : `<div class="report-card-photo"></div>`;
+
+            card.innerHTML = `
+                ${fotoHtml}
+                <div class="report-card-body">
+                    <div class="report-card-top">
+                        <div>
+                            <h3>${escapeHtml(reporte.title || reporte.description || "Reporte sin título")}</h3>
+                            <p>${escapeHtml(reporte.description)}</p>
+                            <p class="report-meta">📍 ${escapeHtml(reporte.location)} · 🏷️ ${nombreCategoria} · ${escapeHtml(reporte.date)}</p>
+                        </div>
+                        <span class="estado-pill ${claseEstado}">${reporte.status || "Pendiente"}</span>
+                    </div>
+                    <div class="report-card-assign">
+                        <input type="text" class="input-nota" placeholder="Nota interna (opcional)" value="${escapeHtml(reporte.notaInterna || "")}">
+                        <select class="select-estado">
+                            <option value="Pendiente" ${reporte.status === "Pendiente" ? "selected" : ""}>Pendiente</option>
+                            <option value="En atención" ${reporte.status === "En atención" ? "selected" : ""}>En atención</option>
+                            <option value="Resuelto" ${reporte.status === "Resuelto" ? "selected" : ""}>Resuelto</option>
+                        </select>
+                        <button type="button" class="btn-guardar-asignacion">Guardar</button>
+                        <button type="button" class="btn-eliminar-reporte">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `;
+
+            const boton = card.querySelector(".btn-guardar-asignacion");
+
+            boton.addEventListener("click", async () => {
+
+                const notaInterna = card.querySelector(".input-nota").value.trim();
+                const nuevoEstado = card.querySelector(".select-estado").value;
+
+                boton.disabled = true;
+
+                try {
+
+                    await updateDoc(doc(db, "reportes", reporte.id), {
+                        notaInterna: notaInterna || null,
+                        status: nuevoEstado
+                    });
+
+                    mostrarMensaje("Reporte actualizado.", "success");
+                    // El onSnapshot va a refrescar la tarjeta solo.
+
+                } catch (error) {
+
+                    console.error("No se pudo guardar la actualización:", error);
+                    mostrarMensaje("No se pudo guardar: " + (error.message || error.code || error), "error");
+
+                } finally {
+
+                    boton.disabled = false;
+
+                }
+
+            });
+
+            const botonEliminar = card.querySelector(".btn-eliminar-reporte");
+
+            botonEliminar.addEventListener("click", async () => {
+
+                const confirmado = confirm(
+                    "¿Eliminar este reporte? Úsalo cuando ya fue atendido y no necesitas conservarlo. Esta acción no se puede deshacer."
+                );
+
+                if (!confirmado) return;
+
+                botonEliminar.disabled = true;
+
+                try {
+
+                    await deleteDoc(doc(db, "reportes", reporte.id));
+
+                    mostrarMensaje("Reporte eliminado.", "success");
+                    // El onSnapshot va a quitar la tarjeta solo.
+
+                } catch (error) {
+
+                    console.error("No se pudo eliminar el reporte:", error);
+                    mostrarMensaje("No se pudo eliminar: " + (error.message || error.code || error), "error");
+
+                    botonEliminar.disabled = false;
+
+                }
+
+            });
+
+            return card;
+
+        }
+
+    </script>
+
+</body>
+
+</html>

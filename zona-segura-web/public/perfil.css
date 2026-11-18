@@ -1,0 +1,460 @@
+/* =====================================
+   ZONA SEGURA — Mi perfil
+   (mismo lenguaje visual que mapa.css)
+   ===================================== */
+
+:root {
+  --azul: #2d6cdf;
+  --teal: #3ab3c3;
+  --morado: #7c3aed;
+  --texto: #2d3c54;
+  --texto-suave: #5d6a85;
+  --borde: #edf1f7;
+  --fondo: #f5f7fb;
+}
+
+/* =========================================
+   MENÚ DE USUARIO ACTIVO
+   (para cuando estás en la propia página
+   de perfil)
+========================================= */
+
+.user-menu.active {
+  background: #eaf1ff;
+  border-radius: 999px;
+  padding: 6px 12px 6px 6px;
+}
+
+
+/* =========================================
+   CONTENEDOR
+========================================= */
+
+.profile-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 28px 40px;
+}
+
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.profile-header {
+  margin-bottom: 22px;
+}
+
+.profile-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  color: var(--texto);
+}
+
+.profile-header p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+
+/* =========================================
+   LAYOUT
+========================================= */
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+
+/* =========================================
+   TARJETA USUARIO
+========================================= */
+
+.profile-user-card {
+  background: #ffffff;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: 0 12px 26px rgba(28, 39, 72, 0.06);
+}
+
+.large-avatar {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #eaf1ff, #eafbfb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  border: 4px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(45, 108, 223, 0.15);
+}
+
+.profile-user-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+  color: var(--texto);
+}
+
+.profile-email {
+  margin: 0 0 12px;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.user-badge {
+  display: inline-block;
+  background: #eaf1ff;
+  color: var(--azul);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.profile-divider {
+  height: 1px;
+  background: var(--borde);
+  margin: 22px 0 16px;
+}
+
+.profile-member {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.profile-member span {
+  color: var(--texto-suave);
+}
+
+.profile-member strong {
+  color: var(--texto);
+}
+
+
+/* =========================================
+   INFORMACIÓN
+========================================= */
+
+.profile-information {
+  background: #ffffff;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 12px 26px rgba(28, 39, 72, 0.06);
+}
+
+.profile-section-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  gap: 12px;
+}
+
+.profile-section-title h2 {
+  margin: 0 0 4px;
+  font-size: 1.02rem;
+  color: var(--texto);
+}
+
+.profile-section-title p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+
+.edit-profile-button {
+  border: none;
+  background: #eaf1ff;
+  color: var(--azul);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.edit-profile-button:hover {
+  background: #dbe8ff;
+}
+
+
+/* =========================================
+   CAMPOS
+========================================= */
+
+.profile-field {
+  margin-bottom: 16px;
+}
+
+.profile-field label {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.profile-field input {
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--texto);
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.profile-field input:disabled {
+  background: #faf9fc;
+  color: var(--texto-suave);
+}
+
+.profile-field input:not(:disabled) {
+  border-color: var(--azul);
+  background: #ffffff;
+}
+
+.profile-field input:focus {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(45, 108, 223, 0.1);
+}
+
+
+/* =========================================
+   BOTONES EDICIÓN
+========================================= */
+
+.profile-actions {
+  display: none;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borde);
+}
+
+.cancel-button {
+  border: 1px solid var(--borde);
+  background: #ffffff;
+  color: var(--texto-suave);
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.cancel-button:hover {
+  background: #f6f8fc;
+}
+
+.save-button {
+  border: none;
+  background: linear-gradient(135deg, var(--azul), var(--teal));
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
+/* =========================================
+   ESTADÍSTICAS
+========================================= */
+
+.profile-stats-section {
+  margin-top: 26px;
+}
+
+.profile-stats-section > h2 {
+  color: var(--texto);
+  font-size: 1.02rem;
+  margin: 0 0 14px;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.profile-stat-card {
+  background: #ffffff;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 20px rgba(28, 39, 72, 0.05);
+}
+
+.profile-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #eaf1ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.profile-stat-card strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.2rem;
+  margin-bottom: 2px;
+}
+
+.profile-stat-card span {
+  color: var(--texto-suave);
+  font-size: 0.72rem;
+}
+
+
+/* =========================================
+   SEGURIDAD
+========================================= */
+
+.security-card {
+  margin-top: 24px;
+  background: linear-gradient(100deg, #eaf1ff, #eafbfb);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: 19px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.security-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.security-text {
+  flex: 1;
+}
+
+.security-text h2 {
+  margin: 0 0 4px;
+  color: var(--texto);
+  font-size: 0.95rem;
+}
+
+.security-text p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+
+.password-button {
+  border: 1px solid #cfe0ff;
+  background: #ffffff;
+  color: var(--azul);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.password-button:hover {
+  background: #eaf1ff;
+}
+
+
+/* =========================================
+   CERRAR SESIÓN
+========================================= */
+
+.logout-section {
+  text-align: center;
+  margin-top: 22px;
+}
+
+.logout-button {
+  border: none;
+  background: transparent;
+  color: #d63b3b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 15px;
+}
+
+.logout-button:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 800px) {
+
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .security-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .security-text {
+    min-width: 200px;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .profile-container {
+    padding: 24px 18px;
+  }
+
+  .profile-information {
+    padding: 18px;
+  }
+
+  .security-card {
+    flex-direction: column;
+  }
+
+  .password-button {
+    width: 100%;
+  }
+
+}

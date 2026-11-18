@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Zona Segura - Mi perfil</title>
+
+    <link rel="stylesheet" href="navbar.css?v=2">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="perfil.css">
+    <link rel="stylesheet" href="estilos-firebase.css">
+
+</head>
+
+
+<body class="home-body">
+
+
+    <!-- =========================
+         BARRA DE NAVEGACIÓN
+    ========================== -->
+
+    <header class="navbar">
+        <div class="navbar-left">
+            <img src="img/logo.png" class="logo">
+            <span class="logo-text">Zona Segura</span>
+        </div>
+        <nav class="navbar-links">
+            <a href="inicio.html" class="nav-link" id="navInicioLink">🏠 Inicio</a>
+            <a href="mis-reportes.html" class="nav-link" id="navMisReportesLink">📋 Mis reportes</a>
+            <a href="mapa.html" class="nav-link">🗺️ Mapa</a>
+            <a href="reportes.html" class="nav-link">📍 Reportes cercanos</a>
+        </nav>
+        <a href="perfil.html" class="user-menu active">
+            <div class="user-avatar">
+                👤
+            </div>
+            <span id="navUserName">Hola</span>
+            <span class="arrow">⌄</span>
+        </a>
+    </header>
+
+
+
+    <!-- =========================
+         CONTENIDO PRINCIPAL
+    ========================== -->
+
+    <main class="profile-container">
+
+
+        <!-- ENCABEZADO -->
+
+        <section class="profile-header">
+
+            <div>
+
+                <h1>
+                    Mi perfil
+                </h1>
+
+                <p>
+                    Administra la información de tu cuenta.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- MENSAJE DE ESTADO -->
+        <p id="profileMessage" class="form-message"></p>
+
+
+        <!-- =========================
+             PERFIL PRINCIPAL
+        ========================== -->
+
+        <section class="profile-layout">
+
+
+            <!-- TARJETA DEL USUARIO -->
+
+            <div class="profile-user-card">
+
+
+                <div class="large-avatar">
+                    👤
+                </div>
+
+
+                <h2 id="profileName">
+                    Cargando...
+                </h2>
+
+
+                <p class="profile-email" id="profileEmailDisplay">
+                    &nbsp;
+                </p>
+
+
+                <span class="user-badge" id="verifiedBadge">
+                    Usuario registrado
+                </span>
+
+
+                <div class="profile-divider"></div>
+
+
+                <div class="profile-member">
+
+                    <span>
+                        Miembro desde
+                    </span>
+
+                    <strong id="memberSince">
+                        —
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- INFORMACIÓN DE LA CUENTA -->
+
+            <div class="profile-information">
+
+
+                <div class="profile-section-title">
+
+                    <div>
+
+                        <h2>
+                            Información personal
+                        </h2>
+
+                        <p>
+                            Estos datos pertenecen a tu cuenta.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        id="editProfile"
+                        class="edit-profile-button"
+                    >
+                        ✏️ Editar
+                    </button>
+
+                </div>
+
+
+
+                <!-- NOMBRE -->
+
+                <div class="profile-field">
+
+                    <label>
+                        Nombre completo
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nameInput"
+                        disabled
+                    >
+
+                </div>
+
+
+
+                <!-- CORREO -->
+
+                <div class="profile-field">
+
+                    <label>
+                        Correo electrónico
+                    </label>
+
+                    <input
+                        type="email"
+                        id="emailInput"
+                        disabled
+                    >
+
+                    <small class="field-hint">
+                        El correo no se puede editar aquí. Para cambiarlo, contacta a soporte.
+                    </small>
+
+                </div>
+
+
+
+                <!-- TELÉFONO -->
+
+                <div class="profile-field">
+
+                    <label>
+                        Teléfono
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phoneInput"
+                        disabled
+                    >
+
+                </div>
+
+
+
+                <!-- CIUDAD -->
+
+                <div class="profile-field">
+
+                    <label>
+                        Ciudad o localidad
+                    </label>
+
+                    <input
+                        type="text"
+                        id="cityInput"
+                        disabled
+                    >
+
+                </div>
+
+
+
+                <!-- BOTONES -->
+
+                <div
+                    id="profileActions"
+                    class="profile-actions"
+                >
+
+                    <button
+                        id="cancelEdit"
+                        class="cancel-button"
+                    >
+                        Cancelar
+                    </button>
+
+
+                    <button
+                        id="saveProfile"
+                        class="save-button"
+                    >
+                        Guardar cambios
+                    </button>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =========================
+             ESTADÍSTICAS
+        ========================== -->
+
+        <section class="profile-stats-section">
+
+            <h2>
+                Actividad en Zona Segura
+            </h2>
+
+
+            <div class="profile-stats">
+
+
+                <div class="profile-stat-card">
+
+                    <div class="profile-stat-icon">
+                        📋
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            4
+                        </strong>
+
+                        <span>
+                            Reportes realizados
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="profile-stat-card">
+
+                    <div class="profile-stat-icon">
+                        🔧
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            2
+                        </strong>
+
+                        <span>
+                            Reportes en atención
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="profile-stat-card">
+
+                    <div class="profile-stat-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            1
+                        </strong>
+
+                        <span>
+                            Reporte resuelto
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================
+             SEGURIDAD
+        ========================== -->
+
+        <section class="security-card">
+
+
+            <div class="security-icon">
+                🔐
+            </div>
+
+
+            <div class="security-text">
+
+                <h2>
+                    Seguridad de la cuenta
+                </h2>
+
+                <p>
+                    Protege tu cuenta y administra tus
+                    opciones de acceso.
+                </p>
+
+            </div>
+
+
+            <button
+                class="password-button"
+                id="passwordButton"
+            >
+                Cambiar contraseña
+            </button>
+
+
+        </section>
+
+
+
+        <!-- =========================
+             CERRAR SESIÓN
+        ========================== -->
+
+        <section class="logout-section">
+
+            <button
+                class="logout-button"
+                id="logoutButton"
+            >
+                🚪 Cerrar sesión
+            </button>
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+
+    <script type="module">
+
+        import {
+            auth,
+            db,
+            onAuthStateChanged,
+            signOut,
+            sendPasswordResetEmail,
+            updateProfile,
+            doc,
+            getDoc,
+            setDoc
+        } from "./firebase-config.js";
+
+
+        const profileMessage =
+            document.getElementById("profileMessage");
+
+        function mostrarMensaje(texto, tipo) {
+            profileMessage.textContent = texto;
+            profileMessage.className = "form-message " + tipo;
+        }
+
+        // Evita que una petición se quede colgada para siempre (por ejemplo,
+        // si un bloqueador de anuncios o el firewall de la red bloquea la
+        // conexión con Firestore). Si tarda más de "ms", la rechazamos.
+        function conTimeout(promesa, ms = 10000, mensaje = "La operación tardó demasiado. Revisa tu conexión o desactiva bloqueadores de anuncios/privacidad.") {
+            return Promise.race([
+                promesa,
+                new Promise((_, reject) => setTimeout(() => reject(new Error(mensaje)), ms))
+            ]);
+        }
+
+
+        const nameInput = document.getElementById("nameInput");
+        const emailInput = document.getElementById("emailInput");
+        const phoneInput = document.getElementById("phoneInput");
+        const cityInput = document.getElementById("cityInput");
+
+        const profileName = document.getElementById("profileName");
+        const profileEmailDisplay = document.getElementById("profileEmailDisplay");
+        const navUserName = document.getElementById("navUserName");
+        const verifiedBadge = document.getElementById("verifiedBadge");
+        const memberSince = document.getElementById("memberSince");
+
+        let currentUser = null;
+
+
+        // =====================================
+        // PROTEGER LA PÁGINA Y CARGAR DATOS
+        // =====================================
+
+        onAuthStateChanged(auth, async (user) => {
+
+            if (!user) {
+                // No hay sesión activa: regresamos al login
+                window.location.href = "index.html";
+                return;
+            }
+
+            if (!user.emailVerified) {
+                // Por seguridad, ningún usuario sin correo verificado
+                // debe quedarse en páginas internas.
+                await signOut(auth);
+                window.location.href = "index.html";
+                return;
+            }
+
+            currentUser = user;
+
+            // Datos que vienen directo de Firebase Authentication
+            emailInput.value = user.email || "";
+            profileEmailDisplay.textContent = user.email || "";
+
+            verifiedBadge.textContent = user.emailVerified
+                ? "Correo verificado ✓"
+                : "Correo sin verificar";
+
+            if (user.metadata && user.metadata.creationTime) {
+                const fecha = new Date(user.metadata.creationTime);
+                memberSince.textContent = fecha.toLocaleDateString("es-MX", {
+                    month: "long",
+                    year: "numeric"
+                });
+            }
+
+            // Datos adicionales guardados en Firestore (nombre, teléfono, ciudad)
+            try {
+
+                const refDoc = doc(db, "usuarios", user.uid);
+                const snap = await getDoc(refDoc);
+
+                let nombre = user.displayName || "";
+                let telefono = "";
+                let ciudad = "";
+                let rol = "usuario";
+                let departamento = null;
+
+                if (snap.exists()) {
+                    const data = snap.data();
+                    nombre = data.nombre || nombre;
+                    telefono = data.telefono || "";
+                    ciudad = data.ciudad || "";
+                    rol = data.rol || "usuario";
+                    departamento = (data.departamento || "").trim() || null;
+                }
+
+                nameInput.value = nombre;
+                phoneInput.value = telefono;
+                cityInput.value = ciudad;
+
+                profileName.textContent = nombre || "Usuario";
+                navUserName.textContent = nombre ? nombre.split(" ")[0] : "Hola";
+
+                if (rol.trim().toLowerCase() === "autoridad") {
+                    verifiedBadge.textContent = "Administrador";
+                    verifiedBadge.classList.add("badge-autoridad");
+
+                    const navInicioLink = document.getElementById("navInicioLink");
+                    if (navInicioLink) {
+                        navInicioLink.setAttribute("href", "panel-autoridad.html");
+                        navInicioLink.textContent = "🛠️ Panel";
+                    }
+
+                    const navMisReportesLink = document.getElementById("navMisReportesLink");
+                    if (navMisReportesLink) {
+                        navMisReportesLink.style.display = "none";
+                    }
+                }
+
+            } catch (error) {
+
+                mostrarMensaje("No se pudo cargar tu información. Intenta recargar la página.", "error");
+
+            }
+
+        });
+
+
+
+        // =====================================
+        // EDITAR / CANCELAR / GUARDAR
+        // =====================================
+
+        const editProfile = document.getElementById("editProfile");
+        const cancelEdit = document.getElementById("cancelEdit");
+        const saveProfile = document.getElementById("saveProfile");
+        const profileActions = document.getElementById("profileActions");
+
+        // El correo nunca se habilita: se cambia por otro flujo (soporte / reautenticación)
+        const inputsEditables = [nameInput, phoneInput, cityInput];
+
+        let valoresPrevios = {};
+
+
+        editProfile.addEventListener("click", function () {
+
+            valoresPrevios = {
+                nombre: nameInput.value,
+                telefono: phoneInput.value,
+                ciudad: cityInput.value
+            };
+
+            inputsEditables.forEach(input => { input.disabled = false; });
+
+            nameInput.focus();
+
+            profileActions.style.display = "flex";
+            editProfile.style.display = "none";
+
+        });
+
+
+        cancelEdit.addEventListener("click", function () {
+
+            nameInput.value = valoresPrevios.nombre;
+            phoneInput.value = valoresPrevios.telefono;
+            cityInput.value = valoresPrevios.ciudad;
+
+            inputsEditables.forEach(input => { input.disabled = true; });
+
+            profileActions.style.display = "none";
+            editProfile.style.display = "block";
+
+        });
+
+
+        saveProfile.addEventListener("click", async function () {
+
+            console.log("Clic en Guardar cambios. Usuario actual:", currentUser);
+
+            if (!currentUser) {
+                alert("No se detectó tu sesión. Recarga la página e intenta de nuevo.");
+                return;
+            }
+
+            saveProfile.disabled = true;
+
+            try {
+
+                const nuevoNombre = nameInput.value.trim();
+                const nuevoTelefono = phoneInput.value.trim();
+                const nuevaCiudad = cityInput.value.trim();
+
+                // setDoc con merge:true crea el documento si no existe,
+                // o actualiza solo estos campos si ya existe.
+                await conTimeout(setDoc(doc(db, "usuarios", currentUser.uid), {
+                    nombre: nuevoNombre,
+                    correo: currentUser.email || "",
+                    telefono: nuevoTelefono,
+                    ciudad: nuevaCiudad
+                }, { merge: true }));
+
+                // Mantenemos el displayName de Auth sincronizado
+                await conTimeout(updateProfile(currentUser, { displayName: nuevoNombre }));
+
+                profileName.textContent = nuevoNombre || "Usuario";
+                navUserName.textContent = nuevoNombre ? nuevoNombre.split(" ")[0] : "Hola";
+
+                inputsEditables.forEach(input => { input.disabled = true; });
+
+                profileActions.style.display = "none";
+                editProfile.style.display = "block";
+
+                mostrarMensaje("Los cambios se han guardado correctamente.", "success");
+
+            } catch (error) {
+
+                console.error("Error al guardar el perfil:", error);
+
+                const mensaje = error.message || "No se pudieron guardar los cambios. Intenta de nuevo.";
+
+                mostrarMensaje(mensaje, "error");
+
+                alert(mensaje);
+
+            } finally {
+
+                saveProfile.disabled = false;
+
+            }
+
+        });
+
+
+
+        // =====================================
+        // CAMBIAR CONTRASEÑA (por correo)
+        // =====================================
+
+        document
+            .getElementById("passwordButton")
+            .addEventListener("click", async function () {
+
+                if (!currentUser || !currentUser.email) return;
+
+                const confirmar = confirm(
+                    "Te enviaremos un enlace a " + currentUser.email + " para restablecer tu contraseña. ¿Continuar?"
+                );
+
+                if (!confirmar) return;
+
+                try {
+
+                    await sendPasswordResetEmail(auth, currentUser.email);
+
+                    mostrarMensaje(
+                        "Te enviamos un correo a " + currentUser.email + " con un enlace para cambiar tu contraseña.",
+                        "success"
+                    );
+
+                } catch (error) {
+
+                    mostrarMensaje("No se pudo enviar el correo de recuperación. Intenta de nuevo.", "error");
+
+                }
+
+            });
+
+
+
+        // =====================================
+        // CERRAR SESIÓN
+        // =====================================
+
+        document
+            .getElementById("logoutButton")
+            .addEventListener("click", async function () {
+
+                const confirmLogout = confirm("¿Deseas cerrar sesión?");
+
+                if (confirmLogout) {
+
+                    await signOut(auth);
+
+                    window.location.href = "index.html";
+
+                }
+
+            });
+
+
+    </script>
+
+
+</body>
+
+</html>

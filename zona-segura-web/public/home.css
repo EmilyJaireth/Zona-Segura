@@ -1,0 +1,285 @@
+/* =====================================
+   ZONA SEGURA — Contenido de páginas
+   (mismo lenguaje visual que mapa.css:
+   paleta azul/teal, tarjetas redondeadas,
+   sombras suaves, tipografía Segoe UI)
+   ===================================== */
+
+:root {
+  --azul: #2d6cdf;
+  --teal: #3ab3c3;
+  --morado: #7c3aed;
+  --ambar: #f0a202;
+  --texto: #2d3c54;
+  --texto-suave: #5d6a85;
+  --borde: #edf1f7;
+  --fondo: #f5f7fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   BASE
+========================================= */
+
+.home-body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+
+/* =========================================
+   AJUSTES MENÚ DE USUARIO
+   (complementa navbar.css, que no define
+   el ícono de la flecha)
+========================================= */
+
+.arrow {
+  font-size: 0.9rem;
+  margin-left: 2px;
+  color: var(--texto-suave);
+}
+
+
+/* =========================================
+   CONTENEDOR
+========================================= */
+
+.home-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 28px 40px;
+}
+
+
+/* =========================================
+   BIENVENIDA
+========================================= */
+
+.welcome-home {
+  margin-bottom: 24px;
+}
+
+.welcome-home h1 {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  color: var(--texto);
+}
+
+.welcome-home p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+
+/* =========================================
+   TARJETAS PRINCIPALES
+========================================= */
+
+.main-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.option-card {
+  background: #ffffff;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 22px 20px;
+  min-height: 260px;
+  box-shadow: 0 12px 26px rgba(28, 39, 72, 0.06);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.option-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 34px rgba(28, 39, 72, 0.1);
+}
+
+.option-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+
+.purple-icon {
+  background: #f3e8ff;
+}
+
+.green-icon {
+  background: #e6f8f8;
+}
+
+.blue-icon {
+  background: #eaf1ff;
+}
+
+.orange-icon {
+  background: #fff3de;
+}
+
+.option-card h2 {
+  font-size: 1.05rem;
+  color: var(--texto);
+  margin: 0 0 8px;
+}
+
+.option-card p {
+  color: var(--texto-suave);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  flex: 1;
+  margin: 0;
+}
+
+.option-card button {
+  border: none;
+  background: transparent;
+  color: var(--azul);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  padding: 8px 0 0;
+}
+
+
+/* =========================================
+   PASOS (usados en cómo-funciona.html)
+========================================= */
+
+.steps-list {
+  text-align: left;
+  padding-left: 1.1rem;
+  margin: 4px 0 0;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.steps-list li {
+  margin-bottom: 6px;
+}
+
+
+/* =========================================
+   RESUMEN
+========================================= */
+
+.home-summary {
+  margin-top: 24px;
+  padding: 22px 26px;
+  background: linear-gradient(100deg, #eaf1ff, #eafbfb);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.summary-text {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.summary-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.summary-text h3 {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  color: var(--texto);
+}
+
+.summary-text p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+  max-width: 620px;
+}
+
+.summary-button {
+  border: none;
+  background: linear-gradient(135deg, var(--azul), var(--teal));
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+}
+
+.summary-button:hover {
+  transform: translateY(-2px);
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.home-footer {
+  text-align: center;
+  padding: 22px;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+  .main-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .home-container {
+    padding: 24px 18px;
+  }
+
+  .main-options {
+    grid-template-columns: 1fr;
+  }
+
+  .home-summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .summary-button {
+    width: 100%;
+  }
+}

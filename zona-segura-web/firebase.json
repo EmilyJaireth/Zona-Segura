@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "site": "zona-segura-d2af4",
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": []
+  }
+}

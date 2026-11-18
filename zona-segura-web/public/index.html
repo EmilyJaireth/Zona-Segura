@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zona Segura - Iniciar sesión</title>
+
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="estilos-firebase.css">
+
+    <style>
+        .city-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center bottom;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <!-- LADO IZQUIERDO -->
+        <section class="welcome-section">
+
+            <div class="logo">
+                <div class="logo-pin">
+                    <div class="logo-house">⌂</div>
+                </div>
+            </div>
+
+            <h1>Zona Segura</h1>
+
+            <p class="slogan">
+                Tu voz construye un mejor entorno
+            </p>
+
+            <p class="description">
+                Reporta, consulta y visualiza incidentes urbanos
+                para hacer de tu ciudad un lugar más seguro
+                y limpio.
+            </p>
+
+            <!-- Imagen de fondo -->
+            <div class="city">
+                <img src="img/fondo.jpeg" alt="Zona Segura" class="city-photo">
+            </div>
+
+        </section>
+
+
+        <!-- LADO DERECHO -->
+        <section class="login-section">
+
+            <div class="login-header">
+
+                <div class="user-icon">
+                    👤
+                </div>
+
+                <div>
+                    <h2>Iniciar sesión</h2>
+
+                    <p>
+                        Accede a tu cuenta para continuar
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- MENSAJE DE ESTADO -->
+            <p id="loginMessage" class="form-message"></p>
+
+            <!-- REENVIAR VERIFICACIÓN (oculto por defecto) -->
+            <p id="resendWrapper" class="form-message" style="display:none;">
+                <a href="#" id="resendVerificationLink">Reenviar correo de verificación</a>
+            </p>
+
+            <!-- FORMULARIO -->
+            <form id="loginForm">
+
+                <!-- CORREO -->
+                <div class="input-group">
+
+                    <label for="email">
+                        ✉️ Correo electrónico
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="ejemplo@correo.com"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CONTRASEÑA -->
+                <div class="input-group">
+
+                    <label for="password">
+                        🔒 Contraseña
+                    </label>
+
+                    <div class="password-container">
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="••••••••"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="showPassword"
+                            class="show-password"
+                        >
+                            👁
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- OPCIONES -->
+                <div class="options">
+
+                    <label class="remember">
+
+                        <input
+                            type="checkbox"
+                            id="remember"
+                        >
+
+                        <span>Recordarme</span>
+
+                    </label>
+
+                    <a href="#" class="forgot" id="forgotPasswordLink">
+                        ¿Olvidaste tu contraseña?
+                    </a>
+
+                </div>
+
+
+                <!-- BOTÓN INICIAR -->
+                <button
+                    type="submit"
+                    class="login-button"
+                    id="loginButton"
+                >
+                    👤 Iniciar sesión
+                </button>
+
+            </form>
+
+
+            <!-- SEPARADOR -->
+            <div class="separator">
+                <span></span>
+                <b>o</b>
+                <span></span>
+            </div>
+
+
+            <!-- REGISTRO -->
+            <button
+                class="register-button"
+                id="registerButton"
+            >
+                👥 Crear una cuenta
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <script type="module">
+
+        import {
+            auth,
+            db,
+            signInWithEmailAndPassword,
+            sendPasswordResetEmail,
+            sendEmailVerification,
+            signOut,
+            onAuthStateChanged,
+            doc,
+            getDoc
+        } from "./firebase-config.js";
+
+        // Revisa el rol del usuario en Firestore y lo manda a la página
+        // correcta: autoridades a su panel, usuarios normales a inicio.
+        async function redirigirSegunRol(user) {
+
+            try {
+
+                const snap = await getDoc(doc(db, "usuarios", user.uid));
+
+                const rolCrudo = snap.exists() ? snap.data().rol : "usuario";
+                const rol = (rolCrudo || "usuario").trim().toLowerCase();
+
+                if (rol === "autoridad") {
+                    window.location.href = "panel-autoridad.html";
+                } else {
+                    window.location.href = "inicio.html";
+                }
+
+            } catch (error) {
+
+                console.error("No se pudo leer el rol, se manda a inicio por defecto:", error);
+
+                window.location.href = "inicio.html";
+
+            }
+
+        }
+
+        // Si ya hay una sesión activa y con el correo verificado,
+        // la mandamos a su página correspondiente. Si no está verificado,
+        // lo dejamos aquí (no se le permite avanzar).
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.emailVerified) {
+                redirigirSegunRol(user);
+            }
+        });
+
+        // Mostrar / ocultar contraseña
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const showPassword =
+            document.getElementById("showPassword");
+
+        showPassword.addEventListener("click", () => {
+
+            if (passwordInput.type === "password") {
+
+                passwordInput.type = "text";
+                showPassword.textContent = "🙈";
+
+            } else {
+
+                passwordInput.type = "password";
+                showPassword.textContent = "👁";
+
+            }
+
+        });
+
+
+        // Mensajes de error de Firebase traducidos a español
+
+        function traducirError(codigo) {
+
+            const mensajes = {
+                "auth/invalid-email": "El correo electrónico no es válido.",
+                "auth/user-disabled": "Esta cuenta ha sido deshabilitada.",
+                "auth/user-not-found": "No existe una cuenta con ese correo.",
+                "auth/wrong-password": "La contraseña es incorrecta.",
+                "auth/invalid-credential": "Correo o contraseña incorrectos.",
+                "auth/missing-email": "Ingresa tu correo electrónico.",
+                "auth/too-many-requests": "Demasiados intentos. Intenta más tarde."
+            };
+
+            return mensajes[codigo] || "Ocurrió un error. Intenta de nuevo.";
+
+        }
+
+        const loginMessage =
+            document.getElementById("loginMessage");
+
+        function mostrarMensaje(texto, tipo) {
+
+            loginMessage.textContent = texto;
+            loginMessage.className = "form-message " + tipo;
+
+        }
+
+
+        // Inicio de sesión con Firebase Authentication
+
+        const loginForm =
+            document.getElementById("loginForm");
+
+        const loginButton =
+            document.getElementById("loginButton");
+
+        const resendWrapper =
+            document.getElementById("resendWrapper");
+
+        const resendVerificationLink =
+            document.getElementById("resendVerificationLink");
+
+        // Guardamos el objeto de usuario no verificado para poder
+        // reenviarle el correo si lo pide, sin que quede con sesión activa.
+        let usuarioNoVerificado = null;
+
+        loginForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            if (email === "" || password === "") {
+                mostrarMensaje("Por favor, completa todos los campos.", "error");
+                return;
+            }
+
+            resendWrapper.style.display = "none";
+            usuarioNoVerificado = null;
+
+            loginButton.disabled = true;
+
+            try {
+
+                const credenciales = await signInWithEmailAndPassword(auth, email, password);
+
+                const user = credenciales.user;
+
+                if (!user.emailVerified) {
+
+                    // No dejamos entrar hasta que confirme su correo.
+                    usuarioNoVerificado = user;
+
+                    mostrarMensaje(
+                        "Debes confirmar tu correo antes de iniciar sesión. Revisa tu bandeja de entrada (y spam).",
+                        "error"
+                    );
+
+                    resendWrapper.style.display = "block";
+
+                    await signOut(auth);
+
+                    return;
+
+                }
+
+                // Correo verificado: onAuthStateChanged redirige a inicio.html
+
+            } catch (error) {
+
+                mostrarMensaje(traducirError(error.code), "error");
+
+            } finally {
+
+                loginButton.disabled = false;
+
+            }
+
+        });
+
+
+        // Reenviar correo de verificación
+
+        resendVerificationLink.addEventListener("click", async (event) => {
+
+            event.preventDefault();
+
+            if (!usuarioNoVerificado) {
+                return;
+            }
+
+            try {
+
+                await sendEmailVerification(usuarioNoVerificado);
+
+                mostrarMensaje(
+                    "Te reenviamos el correo de verificación. Revisa tu bandeja de entrada (y spam).",
+                    "success"
+                );
+
+                resendWrapper.style.display = "none";
+
+            } catch (error) {
+
+                mostrarMensaje("No se pudo reenviar el correo. Intenta iniciar sesión de nuevo.", "error");
+
+            }
+
+        });
+
+
+        // Recuperar contraseña por correo electrónico
+
+        const forgotPasswordLink =
+            document.getElementById("forgotPasswordLink");
+
+        forgotPasswordLink.addEventListener("click", async (event) => {
+
+            event.preventDefault();
+
+            const emailInput =
+                document.getElementById("email");
+
+            let email = emailInput.value.trim();
+
+            if (email === "") {
+                email = prompt("Ingresa el correo asociado a tu cuenta para enviarte el enlace de recuperación:");
+            }
+
+            if (!email) {
+                return;
+            }
+
+            try {
+
+                await sendPasswordResetEmail(auth, email);
+
+                mostrarMensaje(
+                    "Te enviamos un correo con un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada (y spam).",
+                    "success"
+                );
+
+            } catch (error) {
+
+                mostrarMensaje(traducirError(error.code), "error");
+
+            }
+
+        });
+
+
+        // Botón de registro
+
+        const registerButton =
+            document.getElementById("registerButton");
+
+        registerButton.addEventListener("click", () => {
+
+            window.location.href = "registro.html";
+
+        });
+
+    </script>
+
+</body>
+</html>

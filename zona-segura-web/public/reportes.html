@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zona Segura - Reportes cercanos</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+
+        /* Respaldo para categoría "Otros" (no definida en styles.css) */
+        .gray-category {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .otros-image {
+            background: linear-gradient(135deg, #f3e8ff, #ede9fe);
+        }
+
+        /* Foto real del reporte, reemplaza el emoji cuando existe */
+        .report-photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .report-distance {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #2d6cdf;
+            background: #eef4ff;
+            border-radius: 999px;
+            padding: 3px 10px;
+            margin-left: 8px;
+        }
+
+        .location-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #eef4ff;
+            border: 1px solid #cfe0ff;
+            border-radius: 14px;
+            padding: 10px 16px;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+            color: #2d3c54;
+        }
+
+        .location-banner button {
+            margin-left: auto;
+            border: none;
+            background: linear-gradient(135deg, #2d6cdf, #3ab3c3);
+            color: #fff;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #5d6a85;
+        }
+
+        .empty-state div {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .empty-state a {
+            display: inline-block;
+            margin-top: 14px;
+            text-decoration: none;
+            color: #fff;
+            background: linear-gradient(135deg, #2d6cdf, #3ab3c3);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Modal de detalles (solo lectura) */
+        .rc-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .rc-modal-overlay.show {
+            display: flex;
+        }
+
+        .rc-modal-box {
+            background: #fff;
+            border-radius: 22px;
+            padding: 22px;
+            width: 100%;
+            max-width: 440px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+        }
+
+        .rc-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .rc-modal-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .rc-modal-close {
+            border: none;
+            background: #f1f4fa;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #5d6a85;
+        }
+
+        .rc-modal-box img {
+            width: 100%;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+
+        .rc-detail-row {
+            margin-bottom: 12px;
+        }
+
+        .rc-detail-row strong {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #5d6a85;
+            margin-bottom: 4px;
+        }
+
+    </style>
+
+</head>
+
+
+<body class="home-body">
+
+
+    <!-- =========================
+         BARRA DE NAVEGACIÓN
+    ========================== -->
+
+    <header class="navbar">
+        <div class="navbar-left">
+            <img src="img/logo.png" class="logo">
+            <span class="logo-text">Zona Segura</span>
+        </div>
+
+        <nav class="navbar-links">
+            <a href="inicio.html" class="nav-link" data-inicio-link>🏠 Inicio</a>
+            <a href="mis-reportes.html" class="nav-link" data-hide-for-autoridad>📋 Mis reportes</a>
+            <a href="mapa.html" class="nav-link">🗺️ Mapa</a>
+            <a href="reportes.html" class="nav-link active">🔎 Reportes cercanos</a>
+        </nav>
+
+        <a href="perfil.html" class="user-menu">
+            <div class="user-avatar">👤</div>
+            <span>Hola</span>
+            <span class="arrow">⌄</span>
+        </a>
+    </header>
+
+
+
+    <!-- =========================
+         CONTENIDO PRINCIPAL
+    ========================== -->
+
+    <main class="reports-container">
+
+
+        <!-- ENCABEZADO -->
+
+        <section class="reports-header">
+
+            <div>
+
+                <h1>
+                    Reportes cercanos
+                </h1>
+
+                <p>
+                    Consulta los incidentes registrados
+                    en tu comunidad.
+                </p>
+
+            </div>
+
+
+            <button
+                class="new-report-button"
+                id="btnNuevoReporte"
+                data-hide-for-autoridad
+                onclick="window.location.href='reporte.html'"
+            >
+                + Registrar incidente
+            </button>
+
+        </section>
+
+
+        <!-- BANNER DE UBICACIÓN -->
+
+        <div class="location-banner" id="locationBanner">
+            <span>📍</span>
+            <span id="locationBannerText">
+                Comparte tu ubicación para ordenar los reportes del más cercano al más lejano.
+            </span>
+            <button id="btnUsarUbicacion">Usar mi ubicación</button>
+        </div>
+
+
+
+        <!-- =========================
+             BARRA DE FILTROS
+        ========================== -->
+
+        <section class="reports-filters">
+
+
+            <div class="report-search">
+
+                <span>🔎</span>
+
+                <input
+                    type="text"
+                    id="reportSearch"
+                    placeholder="Buscar reportes..."
+                >
+
+            </div>
+
+
+            <select id="categoryFilter">
+
+                <option value="all">
+                    Todas las categorías
+                </option>
+
+                <option value="baches">
+                    Baches
+                </option>
+
+                <option value="alumbrado">
+                    Alumbrado público
+                </option>
+
+                <option value="calles">
+                    Calles en mal estado
+                </option>
+
+                <option value="basura">
+                    Basura
+                </option>
+
+                <option value="agua">
+                    Fugas de agua
+                </option>
+
+                <option value="seguridad">
+                    Zonas peligrosas
+                </option>
+
+                <option value="otros">
+                    Otros
+                </option>
+
+            </select>
+
+
+            <select id="statusFilter">
+
+                <option value="all">
+                    Todos los estados
+                </option>
+
+                <option value="pendiente">
+                    Pendiente
+                </option>
+
+                <option value="atencion">
+                    En atención
+                </option>
+
+                <option value="resuelto">
+                    Resuelto
+                </option>
+
+            </select>
+
+
+            <button
+                class="clear-filters"
+                id="clearFilters"
+            >
+                Limpiar filtros
+            </button>
+
+
+        </section>
+
+
+
+        <!-- =========================
+             INFORMACIÓN
+        ========================== -->
+
+        <div class="reports-info">
+
+            <span>
+                📍
+            </span>
+
+            <p>
+                Mostrando incidentes registrados
+                dentro de tu comunidad.
+            </p>
+
+            <strong id="reportCounter">
+                0 reportes
+            </strong>
+
+        </div>
+
+
+
+        <!-- =========================
+             LISTA DE REPORTES
+        ========================== -->
+
+        <section
+            class="reports-grid"
+            id="reportsGrid"
+        >
+        </section>
+
+
+
+        <!-- SIN RESULTADOS (por filtros) -->
+
+        <div
+            id="noResults"
+            class="no-results"
+            style="display:none;"
+        >
+
+            <div>
+                🔎
+            </div>
+
+            <h2>
+                No encontramos reportes
+            </h2>
+
+            <p>
+                Intenta cambiar los filtros o
+                realizar otra búsqueda.
+            </p>
+
+        </div>
+
+
+        <!-- SIN REPORTES (colección vacía) -->
+
+        <div id="emptyState" class="empty-state" style="display:none;">
+            <div>📭</div>
+            <h2>Todavía no hay reportes</h2>
+            <p>Sé la primera persona en registrar un incidente en tu comunidad.</p>
+            <a href="reporte.html" data-hide-for-autoridad>+ Registrar incidente</a>
+        </div>
+
+
+    </main>
+
+
+    <!-- =========================
+         MODAL DE DETALLES (solo lectura)
+    ========================== -->
+
+    <div id="rcModal" class="rc-modal-overlay">
+        <div class="rc-modal-box">
+            <div class="rc-modal-header">
+                <h3 id="rcModalTitulo"></h3>
+                <button class="rc-modal-close" id="rcModalCerrar">✕</button>
+            </div>
+
+            <div id="rcModalContenido"></div>
+        </div>
+    </div>
+
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+
+    <script src="datos.js"></script>
+
+    <script type="module">
+
+        import {
+            db,
+            doc,
+            updateDoc,
+            collection,
+            query,
+            orderBy,
+            onSnapshot
+        } from "./firebase-config.js";
+
+        const CACHE_GEOCODE_KEY = "zonaSeguraGeocodeCache";
+
+        let reportes = [];
+        let ubicacionUsuario = null; // {lat, lng}
+        let filaGeocode = Promise.resolve();
+
+        const grid = document.getElementById("reportsGrid");
+        const searchInput = document.getElementById("reportSearch");
+        const categoryFilter = document.getElementById("categoryFilter");
+        const statusFilter = document.getElementById("statusFilter");
+        const clearFilters = document.getElementById("clearFilters");
+        const reportCounter = document.getElementById("reportCounter");
+        const noResults = document.getElementById("noResults");
+        const emptyState = document.getElementById("emptyState");
+        const locationBanner = document.getElementById("locationBanner");
+        const locationBannerText = document.getElementById("locationBannerText");
+        const btnUsarUbicacion = document.getElementById("btnUsarUbicacion");
+
+
+        // =====================================
+        // MAPEOS DE ESTILO (para reusar las clases de styles.css)
+        // =====================================
+
+        function categoriaAClaseBadge(id) {
+            const mapa = {
+                baches: "red-category",
+                alumbrado: "orange-category",
+                calles: "purple-category",
+                basura: "green-category",
+                agua: "blue-category",
+                seguridad: "security-category",
+                otros: "gray-category"
+            };
+            return mapa[id] || "gray-category";
+        }
+
+        function categoriaAClaseImagen(id) {
+            const mapa = {
+                baches: "bache-image",
+                alumbrado: "light-image",
+                calles: "street-image",
+                basura: "trash-image",
+                agua: "water-image",
+                seguridad: "security-image",
+                otros: "otros-image"
+            };
+            return mapa[id] || "otros-image";
+        }
+
+        function estadoAClase(status) {
+            if (status === "Pendiente") return "pending";
+            if (status === "En atención") return "attention";
+            if (status === "Resuelto") return "solved";
+            return "pending";
+        }
+
+        function estadoAFiltro(status) {
+            if (status === "Pendiente") return "pendiente";
+            if (status === "En atención") return "atencion";
+            if (status === "Resuelto") return "resuelto";
+            return "pendiente";
+        }
+
+        function tituloCorto(reporte) {
+            if (reporte.title) return reporte.title;
+            const texto = reporte.description || "";
+            return texto.length > 55 ? texto.slice(0, 55) + "…" : texto;
+        }
+
+        function escapeHtml(texto) {
+            const div = document.createElement("div");
+            div.textContent = texto || "";
+            return div.innerHTML;
+        }
+
+
+        // =====================================
+        // ESCUCHAR REPORTES EN TIEMPO REAL (Firestore)
+        // =====================================
+
+        function suscribirReportes() {
+
+            const q = query(collection(db, "reportes"), orderBy("creadoEn", "desc"));
+
+            onSnapshot(q, (snapshot) => {
+
+                reportes = snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
+
+                asegurarCoordenadas();
+                renderizarReportes();
+
+            }, (error) => {
+
+                console.error("Error al escuchar reportes:", error);
+
+            });
+
+        }
+
+
+        // =====================================
+        // DISTANCIA (fórmula haversine)
+        // =====================================
+
+        function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+
+        // =====================================
+        // GEOCODIFICACIÓN (para reportes que solo
+        // tienen dirección en texto, no lat/lng)
+        // =====================================
+
+        function obtenerCacheGeocode() {
+            return JSON.parse(localStorage.getItem(CACHE_GEOCODE_KEY)) || {};
+        }
+
+        function guardarCacheGeocode(cache) {
+            localStorage.setItem(CACHE_GEOCODE_KEY, JSON.stringify(cache));
+        }
+
+        function esperar(ms) {
+            return new Promise((resolve) => setTimeout(resolve, ms));
+        }
+
+        function geocodificarDireccion(direccion, callback) {
+            const cache = obtenerCacheGeocode();
+
+            if (cache[direccion]) {
+                callback(cache[direccion]);
+                return;
+            }
+
+            filaGeocode = filaGeocode.then(() => esperar(1100)).then(async () => {
+                try {
+                    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(direccion)}`;
+                    const respuesta = await fetch(url);
+                    const datos = await respuesta.json();
+
+                    if (datos && datos.length > 0) {
+                        const coords = { lat: parseFloat(datos[0].lat), lng: parseFloat(datos[0].lon) };
+                        const cacheActual = obtenerCacheGeocode();
+                        cacheActual[direccion] = coords;
+                        guardarCacheGeocode(cacheActual);
+                        callback(coords);
+                    } else {
+                        callback(null);
+                    }
+                } catch (error) {
+                    console.error("Error al geocodificar:", error);
+                    callback(null);
+                }
+            });
+        }
+
+
+        // =====================================
+        // UBICACIÓN DEL USUARIO
+        // =====================================
+
+        btnUsarUbicacion.addEventListener("click", solicitarUbicacion);
+
+        function solicitarUbicacion() {
+
+            if (!navigator.geolocation) {
+                locationBannerText.textContent = "Tu navegador no permite compartir ubicación.";
+                return;
+            }
+
+            locationBannerText.textContent = "Obteniendo tu ubicación...";
+
+            navigator.geolocation.getCurrentPosition(
+
+                (posicion) => {
+                    ubicacionUsuario = {
+                        lat: posicion.coords.latitude,
+                        lng: posicion.coords.longitude
+                    };
+
+                    locationBanner.style.display = "none";
+                    renderizarReportes();
+                },
+
+                () => {
+                    locationBannerText.textContent = "No pudimos obtener tu ubicación. Mostrando todos los reportes.";
+                }
+            );
+        }
+
+
+        // =====================================
+        // ASEGURAR COORDENADAS DE CADA REPORTE
+        // (si falta lat/lng, se geocodifica una vez)
+        // =====================================
+
+        function asegurarCoordenadas() {
+            reportes.forEach((reporte) => {
+                if (typeof reporte.lat !== "number" && reporte.location) {
+                    geocodificarDireccion(reporte.location, async (coords) => {
+                        if (!coords) return;
+                        try {
+                            await updateDoc(doc(db, "reportes", reporte.id), { lat: coords.lat, lng: coords.lng });
+                            // El onSnapshot va a recibir la actualización solo y volver a renderizar.
+                        } catch (error) {
+                            console.error("No se pudo guardar la coordenada geocodificada:", error);
+                        }
+                    });
+                }
+            });
+        }
+
+
+        // =====================================
+        // RENDERIZAR TARJETAS
+        // =====================================
+
+        function renderizarReportes() {
+
+            if (reportes.length === 0) {
+                grid.innerHTML = "";
+                emptyState.style.display = "block";
+                noResults.style.display = "none";
+                reportCounter.textContent = "0 reportes";
+                return;
+            }
+
+            emptyState.style.display = "none";
+
+            const busqueda = searchInput.value.toLowerCase();
+            const categoria = categoryFilter.value;
+            const estado = statusFilter.value;
+
+            let lista = reportes.filter((reporte) => {
+
+                const texto = (tituloCorto(reporte) + " " + (reporte.description || "") + " " + (reporte.location || "")).toLowerCase();
+
+                const coincideBusqueda = texto.includes(busqueda);
+                const coincideCategoria = categoria === "all" || reporte.category === categoria;
+                const coincideEstado = estado === "all" || estadoAFiltro(reporte.status) === estado;
+
+                return coincideBusqueda && coincideCategoria && coincideEstado;
+            });
+
+            // Calcular distancia si tenemos ubicación del usuario
+            lista.forEach((reporte) => {
+                if (ubicacionUsuario && typeof reporte.lat === "number" && typeof reporte.lng === "number") {
+                    reporte._distanciaKm = calcularDistanciaKm(
+                        ubicacionUsuario.lat, ubicacionUsuario.lng,
+                        reporte.lat, reporte.lng
+                    );
+                } else {
+                    reporte._distanciaKm = null;
+                }
+            });
+
+            // Orden: por distancia si hay ubicación; si no, se deja el orden
+            // que ya trae Firestore (más reciente primero, por creadoEn).
+            if (ubicacionUsuario) {
+                lista.sort((a, b) => {
+                    if (a._distanciaKm === null) return 1;
+                    if (b._distanciaKm === null) return -1;
+                    return a._distanciaKm - b._distanciaKm;
+                });
+            }
+
+            grid.innerHTML = "";
+
+            lista.forEach((reporte) => {
+
+                const categoriaInfo = obtenerCategoria(reporte.category);
+                const claseBadge = categoriaAClaseBadge(reporte.category);
+                const claseImagen = categoriaAClaseImagen(reporte.category);
+                const claseEstado = estadoAClase(reporte.status);
+                const titulo = tituloCorto(reporte);
+
+                const imagenHtml = reporte.photo
+                    ? `<img src="${reporte.photo}" class="report-photo-img" alt="Foto del incidente">`
+                    : categoriaInfo.icono;
+
+                const distanciaHtml = reporte._distanciaKm !== null
+                    ? `<span class="report-distance">📍 a ${reporte._distanciaKm < 1
+                        ? Math.round(reporte._distanciaKm * 1000) + " m"
+                        : reporte._distanciaKm.toFixed(1) + " km"}</span>`
+                    : "";
+
+                const card = document.createElement("article");
+                card.className = "report-card-item";
+
+                card.innerHTML = `
+                    <div class="report-image ${claseImagen}">
+                        ${imagenHtml}
+                    </div>
+
+                    <div class="report-card-content">
+
+                        <div class="report-card-top">
+                            <span class="report-category ${claseBadge}">
+                                ${categoriaInfo.nombre}
+                            </span>
+                            <span class="report-status ${claseEstado}">
+                                ${reporte.status}
+                            </span>
+                        </div>
+
+                        <h2>${escapeHtml(titulo)}</h2>
+
+                        <p class="report-description">
+                            ${escapeHtml(reporte.description)}
+                        </p>
+
+                        <div class="report-location">
+                            📍 ${escapeHtml(reporte.location)} ${distanciaHtml}
+                        </div>
+
+                        <div class="report-footer">
+                            <span>${reporte.date}</span>
+                            <button class="details-button" data-id="${reporte.id}">
+                                Ver detalles →
+                            </button>
+                        </div>
+
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            grid.querySelectorAll(".details-button").forEach((boton) => {
+                boton.addEventListener("click", () => abrirDetalle(boton.dataset.id));
+            });
+
+            reportCounter.textContent = `${lista.length} reportes`;
+            noResults.style.display = lista.length === 0 ? "block" : "none";
+        }
+
+
+        // =====================================
+        // MODAL DE DETALLES (SOLO LECTURA)
+        // =====================================
+
+        const rcModal = document.getElementById("rcModal");
+        const rcModalTitulo = document.getElementById("rcModalTitulo");
+        const rcModalContenido = document.getElementById("rcModalContenido");
+        const rcModalCerrar = document.getElementById("rcModalCerrar");
+
+        function abrirDetalle(id) {
+            const reporte = reportes.find((r) => r.id === id);
+            if (!reporte) return;
+
+            const categoriaInfo = obtenerCategoria(reporte.category);
+
+            rcModalTitulo.textContent = tituloCorto(reporte);
+
+            const fotoHtml = reporte.photo
+                ? `<img src="${reporte.photo}" alt="Foto del incidente">`
+                : "";
+
+            const distanciaHtml = reporte._distanciaKm !== null && reporte._distanciaKm !== undefined
+                ? `<div class="rc-detail-row"><strong>Distancia</strong>A ${reporte._distanciaKm < 1
+                    ? Math.round(reporte._distanciaKm * 1000) + " metros"
+                    : reporte._distanciaKm.toFixed(1) + " km"} de tu ubicación</div>`
+                : "";
+
+            rcModalContenido.innerHTML = `
+                ${fotoHtml}
+                <div class="rc-detail-row"><strong>Categoría</strong>${categoriaInfo.icono} ${categoriaInfo.nombre}</div>
+                <div class="rc-detail-row"><strong>Descripción</strong>${escapeHtml(reporte.description)}</div>
+                <div class="rc-detail-row"><strong>Ubicación</strong>📍 ${escapeHtml(reporte.location)}</div>
+                <div class="rc-detail-row"><strong>Fecha</strong>${reporte.date}</div>
+                <div class="rc-detail-row"><strong>Estado</strong>${reporte.status}</div>
+                ${distanciaHtml}
+            `;
+
+            rcModal.classList.add("show");
+        }
+
+        rcModalCerrar.addEventListener("click", () => rcModal.classList.remove("show"));
+        rcModal.addEventListener("click", (evento) => {
+            if (evento.target === rcModal) rcModal.classList.remove("show");
+        });
+
+
+        // =====================================
+        // EVENTOS DE FILTROS
+        // =====================================
+
+        searchInput.addEventListener("input", renderizarReportes);
+        categoryFilter.addEventListener("change", renderizarReportes);
+        statusFilter.addEventListener("change", renderizarReportes);
+
+        clearFilters.addEventListener("click", () => {
+            searchInput.value = "";
+            categoryFilter.value = "all";
+            statusFilter.value = "all";
+            renderizarReportes();
+        });
+
+
+        // =====================================
+        // INICIO
+        // =====================================
+
+        suscribirReportes();
+
+    </script>
+
+
+    <!-- =========================
+         ROL DE AUTORIDAD (Firebase)
+         Protege la página y oculta automáticamente todo lo marcado
+         con data-hide-for-autoridad (botón "Registrar incidente", etc.)
+    ========================== -->
+
+    <script type="module">
+
+        import { protegerYObtenerRol } from "./autoridad-guard.js";
+
+        protegerYObtenerRol();
+
+    </script>
+
+</body>
+
+</html>

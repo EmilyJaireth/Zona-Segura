@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zona Segura - Crear cuenta</title>
+
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="estilos-firebase.css">
+</head>
+
+<body>
+
+    <main class="register-container">
+
+        <!-- LADO IZQUIERDO -->
+
+        <section class="register-welcome">
+
+            <h1>Zona Segura</h1>
+
+            <p class="slogan">
+                Tu voz construye un mejor entorno
+            </p>
+
+            <p class="description">
+                Únete a nuestra comunidad y ayuda a
+                reportar los problemas de tu entorno.
+            </p>
+
+            <div class="register-illustration">
+
+                <div class="circle-decoration circle-1"></div>
+                <div class="circle-decoration circle-2"></div>
+
+                <div class="community-icon">
+                    👥
+                </div>
+
+                <div class="small-location">
+                    📍
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- LADO DERECHO -->
+
+        <section class="register-section">
+
+            <div class="register-header">
+
+                <div class="register-icon">
+                    👥
+                </div>
+
+                <div>
+                    <h2>Crear una cuenta</h2>
+
+                    <p>
+                        Regístrate para comenzar a reportar
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- MENSAJE DE ESTADO -->
+            <p id="registerMessage" class="form-message"></p>
+
+
+            <!-- PANEL DE CONFIRMACIÓN PENDIENTE (oculto hasta crear la cuenta) -->
+            <div id="pendingConfirmation" class="pending-confirmation" style="display:none;">
+
+                <div class="pending-icon">
+                    📩
+                </div>
+
+                <h3>
+                    Cuenta creada
+                </h3>
+
+                <p>
+                    Revisa tu bandeja de entrada y confirma tu correo
+                    (<strong id="pendingEmail"></strong>) antes de iniciar sesión.
+                </p>
+
+                <p class="pending-hint">
+                    Si no lo ves en unos minutos, revisa tu carpeta de spam.
+                </p>
+
+                <button
+                    type="button"
+                    id="goToLoginButton"
+                    class="register-main-button"
+                >
+                    Ir a iniciar sesión
+                </button>
+
+                <a href="#" id="resendFromRegisterLink" class="resend-link">
+                    Reenviar correo de confirmación
+                </a>
+
+            </div>
+
+
+            <form id="registerForm">
+
+                <!-- NOMBRE -->
+
+                <div class="input-group">
+
+                    <label for="name">
+                        👤 Nombre completo
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Ingresa tu nombre"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CORREO -->
+
+                <div class="input-group">
+
+                    <label for="registerEmail">
+                        ✉️ Correo electrónico
+                    </label>
+
+                    <input
+                        type="email"
+                        id="registerEmail"
+                        placeholder="ejemplo@correo.com"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CONTRASEÑA -->
+
+                <div class="input-group">
+
+                    <label for="registerPassword">
+                        🔒 Contraseña
+                    </label>
+
+                    <input
+                        type="password"
+                        id="registerPassword"
+                        placeholder="Crea una contraseña (mínimo 6 caracteres)"
+                        minlength="6"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CONFIRMAR CONTRASEÑA -->
+
+                <div class="input-group">
+
+                    <label for="confirmPassword">
+                        🔒 Confirmar contraseña
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Repite tu contraseña"
+                        minlength="6"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- TÉRMINOS -->
+
+                <label class="terms">
+
+                    <input
+                        type="checkbox"
+                        id="terms"
+                        required
+                    >
+
+                    <span>
+                        Acepto los términos y condiciones
+                        de Zona Segura.
+                    </span>
+
+                </label>
+
+
+                <!-- BOTÓN -->
+
+                <button
+                    type="submit"
+                    class="register-main-button"
+                    id="registerSubmitButton"
+                >
+                    👥 Crear mi cuenta
+                </button>
+
+            </form>
+
+
+            <div class="back-login">
+
+                ¿Ya tienes una cuenta?
+
+                <a href="index.html">
+                    Iniciar sesión
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script type="module">
+
+        import {
+            auth,
+            db,
+            createUserWithEmailAndPassword,
+            sendEmailVerification,
+            updateProfile,
+            signOut,
+            doc,
+            setDoc,
+            serverTimestamp
+        } from "./firebase-config.js";
+
+        const registerForm =
+            document.getElementById("registerForm");
+
+        const registerSubmitButton =
+            document.getElementById("registerSubmitButton");
+
+        const registerMessage =
+            document.getElementById("registerMessage");
+
+        const pendingConfirmation =
+            document.getElementById("pendingConfirmation");
+
+        const pendingEmail =
+            document.getElementById("pendingEmail");
+
+        const goToLoginButton =
+            document.getElementById("goToLoginButton");
+
+        const resendFromRegisterLink =
+            document.getElementById("resendFromRegisterLink");
+
+        function mostrarMensaje(texto, tipo) {
+            registerMessage.textContent = texto;
+            registerMessage.className = "form-message " + tipo;
+        }
+
+        // Evita que una petición se quede colgada para siempre (por ejemplo,
+        // si un bloqueador de anuncios o el firewall de la red bloquea la
+        // conexión con Firebase). Si tarda más de "ms", la rechazamos.
+        function conTimeout(promesa, ms = 10000, mensaje = "La operación tardó demasiado. Revisa tu conexión o desactiva bloqueadores de anuncios/privacidad.") {
+            return Promise.race([
+                promesa,
+                new Promise((_, reject) => setTimeout(() => reject(new Error(mensaje)), ms))
+            ]);
+        }
+
+        function traducirError(codigo) {
+
+            const mensajes = {
+                "auth/email-already-in-use": "Ya existe una cuenta con ese correo.",
+                "auth/invalid-email": "El correo electrónico no es válido.",
+                "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
+                "auth/missing-password": "Ingresa una contraseña.",
+                "auth/too-many-requests": "Demasiados intentos. Espera unos minutos e intenta de nuevo.",
+                "auth/network-request-failed": "Problema de conexión. Revisa tu internet e intenta de nuevo."
+            };
+
+            return mensajes[codigo] || "Ocurrió un error al crear la cuenta. Intenta de nuevo.";
+
+        }
+
+        // Guardamos el usuario recién creado (ya sin sesión activa) para
+        // poder reenviarle el correo de confirmación si lo solicita.
+        let usuarioRecienCreado = null;
+
+
+        registerForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const name =
+                document.getElementById("name").value.trim();
+
+            const email =
+                document.getElementById("registerEmail").value.trim();
+
+            const password =
+                document.getElementById("registerPassword").value;
+
+            const confirmPassword =
+                document.getElementById("confirmPassword").value;
+
+
+            if (password !== confirmPassword) {
+                mostrarMensaje("Las contraseñas no coinciden.", "error");
+                return;
+            }
+
+            registerSubmitButton.disabled = true;
+
+            try {
+
+                // 1. Crear el usuario en Firebase Authentication
+                const credenciales = await conTimeout(createUserWithEmailAndPassword(auth, email, password));
+
+                const user = credenciales.user;
+
+                // 2 y 3. Nombre en Auth + datos extra en Firestore.
+                //    Esto va en su propio try/catch: si Firestore falla
+                //    (por ejemplo por reglas de seguridad), igual queremos
+                //    que se envíe el correo de confirmación.
+                try {
+
+                    await conTimeout(updateProfile(user, { displayName: name }));
+
+                    await conTimeout(setDoc(doc(db, "usuarios", user.uid), {
+                        nombre: name,
+                        correo: email,
+                        telefono: "",
+                        ciudad: "",
+                        rol: "usuario",
+                        departamento: null,
+                        creadoEn: serverTimestamp()
+                    }));
+
+                } catch (errorPerfil) {
+
+                    console.error("No se pudo guardar el perfil en Firestore:", errorPerfil);
+
+                }
+
+                usuarioRecienCreado = user;
+
+                // 4. Enviar correo de verificación. También en su propio try/catch:
+                //    la cuenta ya existe pase lo que pase aquí, así que mostramos
+                //    el panel de todas formas y avisamos si el envío falló.
+                let envioOk = true;
+
+                try {
+
+                    await conTimeout(sendEmailVerification(user));
+
+                } catch (errorCorreo) {
+
+                    envioOk = false;
+
+                    console.error("No se pudo enviar el correo de verificación:", errorCorreo);
+
+                }
+
+                // 5. Cerramos la sesión recién creada para que el usuario confirme
+                //    su correo antes de iniciar sesión formalmente.
+                await signOut(auth);
+
+                // 6. Ocultamos el formulario y mostramos el aviso de "esperando confirmación"
+                registerForm.style.display = "none";
+                pendingEmail.textContent = email;
+                pendingConfirmation.style.display = "flex";
+
+                if (!envioOk) {
+                    mostrarMensaje(
+                        "Tu cuenta ya se creó, pero el correo de confirmación no se pudo enviar automáticamente. Usa el botón de abajo para reenviarlo.",
+                        "error"
+                    );
+                }
+
+                registerForm.reset();
+
+            } catch (error) {
+
+                console.error("Error al crear la cuenta:", error);
+
+                const mensaje = error.code ? traducirError(error.code) : (error.message || "Ocurrió un error al crear la cuenta. Intenta de nuevo.");
+
+                mostrarMensaje(mensaje, "error");
+
+                alert(mensaje);
+
+            } finally {
+
+                registerSubmitButton.disabled = false;
+
+            }
+
+        });
+
+
+        // Ir a iniciar sesión desde el panel de confirmación
+
+        goToLoginButton.addEventListener("click", function () {
+            window.location.href = "index.html";
+        });
+
+
+        // Reenviar correo de confirmación desde el panel
+
+        resendFromRegisterLink.addEventListener("click", async function (event) {
+
+            event.preventDefault();
+
+            if (!usuarioRecienCreado) {
+                return;
+            }
+
+            try {
+
+                await sendEmailVerification(usuarioRecienCreado);
+
+                mostrarMensaje("Te reenviamos el correo de confirmación.", "success");
+
+            } catch (error) {
+
+                mostrarMensaje("No se pudo reenviar el correo. Intenta iniciar sesión para reenviarlo desde ahí.", "error");
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

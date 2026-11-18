@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zona Segura - ¿Cómo funciona?</title>
+
+    <link rel="stylesheet" href="navbar.css">
+    <link rel="stylesheet" href="home.css">
+
+</head>
+
+
+<body class="home-body">
+
+
+    <!-- =========================
+         BARRA DE NAVEGACIÓN
+    ========================== -->
+
+   <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="navbar-left">
+      <img src="img/logo.png" class="logo">
+      <span class="logo-text">Zona Segura</span>
+    </div>
+    <nav class="navbar-links">
+      <a href="inicio.html" class="nav-link">🏠 Inicio</a>
+      <a href="mis-reportes.html" class="nav-link">📋 Mis reportes</a>
+      <a href="mapa.html" class="nav-link">🗺️ Mapa</a>
+      <a href="reportes.html" class="nav-link">📍 Reportes cercanos</a>
+    </nav>
+    <a
+    href="perfil.html"
+    class="user-menu">
+
+    <div class="user-avatar">
+        👤
+    </div>
+
+    <span>Hola</span>
+
+    <span class="arrow">⌄</span>
+
+</a>
+  </header>
+
+
+
+    <!-- =========================
+         CONTENIDO PRINCIPAL
+    ========================== -->
+
+    <main class="home-container">
+
+
+        <!-- ENCABEZADO -->
+
+        <section class="welcome-home">
+
+            <div>
+
+                <h1>
+                    ¿Cómo funciona? ℹ️
+                </h1>
+
+                <p>
+                    Sigue estos pasos para aprovechar al máximo cada apartado de Zona Segura.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================
+             PASOS POR APARTADO
+        ========================== -->
+
+        <section class="main-options">
+
+
+            <!-- REGISTRAR INCIDENTE -->
+
+            <article class="option-card report-card">
+
+                <div class="option-icon purple-icon">
+                    📝
+                </div>
+
+                <h2>
+                    Registrar incidente
+                </h2>
+
+                <ol class="steps-list">
+                    <li>Entra a "Registrar incidente" desde el inicio.</li>
+                    <li>Selecciona el tipo de problema que encontraste.</li>
+                    <li>Indica la ubicación en el mapa.</li>
+                    <li>Agrega una descripción y, si quieres, una foto.</li>
+                    <li>Envía tu reporte para que quede registrado.</li>
+                </ol>
+
+            </article>
+
+
+
+            <!-- MAPA -->
+
+            <article class="option-card map-card">
+
+                <div class="option-icon green-icon">
+                    🗺️
+                </div>
+
+                <h2>
+                    Ver mapa
+                </h2>
+
+                <ol class="steps-list">
+                    <li>Entra a "Ver mapa" desde el inicio.</li>
+                    <li>Explora las zonas con incidentes marcados.</li>
+                    <li>Toca un marcador para ver sus detalles.</li>
+                    <li>Usa los filtros para enfocarte en un tipo de problema.</li>
+                </ol>
+
+            </article>
+
+
+
+            <!-- REPORTES -->
+
+            <article class="option-card search-card">
+
+                <div class="option-icon blue-icon">
+                    🔎
+                </div>
+
+                <h2>
+                    Consultar reportes
+                </h2>
+
+                <ol class="steps-list">
+                    <li>Entra a "Consultar reportes" desde el inicio.</li>
+                    <li>Revisa la lista de reportes de otros ciudadanos.</li>
+                    <li>Toca un reporte para ver más información.</li>
+                    <li>Apoya o comenta si la función está disponible.</li>
+                </ol>
+
+            </article>
+
+
+
+            <!-- MIS REPORTES -->
+
+            <article class="option-card info-card">
+
+                <div class="option-icon orange-icon">
+                    📋
+                </div>
+
+                <h2>
+                    Mis reportes
+                </h2>
+
+                <ol class="steps-list">
+                    <li>Entra a "Mis reportes" desde la barra superior.</li>
+                    <li>Consulta el estado de cada reporte que enviaste.</li>
+                    <li>Edita o da seguimiento si es necesario.</li>
+                </ol>
+
+            </article>
+
+
+        </section>
+
+
+
+        <!-- =========================
+             RESUMEN
+        ========================== -->
+
+        <section class="home-summary">
+
+            <div class="summary-text">
+
+                <span class="summary-icon">
+                    💡
+                </span>
+
+                <div>
+
+                    <h3>
+                        ¿Tienes dudas?
+                    </h3>
+
+                    <p>
+                        Vuelve al inicio y explora cada apartado paso a paso.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <button class="summary-button" id="backHomeButton">
+                Volver al inicio
+            </button>
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- =========================
+         PIE DE PÁGINA
+    ========================== -->
+
+    <footer class="home-footer">
+
+        <p>
+            © 2026 Zona Segura · Participación ciudadana
+        </p>
+
+    </footer>
+
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+
+    <script>
+
+        document
+            .getElementById("backHomeButton")
+            .addEventListener("click", function () {
+
+                window.location.href = "inicio.html";
+
+            });
+
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Zona Segura - Mis reportes</title>
+
+    <link rel="stylesheet" href="navbar.css?v=2">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="mis-reportes.css">
+    <link rel="stylesheet" href="estilos-firebase.css">
+
+    <style>
+        .reports-table-card {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(124, 141, 181, 0.18);
+            border-radius: 24px;
+            padding: 10px 12px 18px;
+            box-shadow: 0 16px 34px rgba(28, 39, 72, 0.08);
+        }
+
+        .my-reports-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 16px;
+        }
+
+        .my-reports-table thead th {
+            padding: 0 18px 10px;
+            text-align: left;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #5d6a85;
+        }
+
+        .my-reports-table tbody tr {
+            background: #ffffff;
+            border: 1px solid #edf1f7;
+            box-shadow: 0 8px 20px rgba(31, 41, 55, 0.06);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .my-reports-table tbody td {
+            padding: 18px 16px;
+            vertical-align: middle;
+            border-top: 1px solid #eef2f8;
+            border-bottom: 1px solid #eef2f8;
+            color: #2d3c54;
+            font-size: 0.96rem;
+        }
+
+        .my-reports-table tbody td:first-child {
+            border-left: 1px solid #eef2f8;
+            border-top-left-radius: 18px;
+            border-bottom-left-radius: 18px;
+        }
+
+        .my-reports-table tbody td:last-child {
+            border-right: 1px solid #eef2f8;
+            border-top-right-radius: 18px;
+            border-bottom-right-radius: 18px;
+        }
+
+        .incident-name {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 210px;
+        }
+
+        .table-incident-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #eff6ff, #ebfdf5);
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .incident-name > div:last-child {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .incident-name strong {
+            font-size: 1rem;
+            color: #1f2937;
+        }
+
+        .incident-name span {
+            font-size: 0.78rem;
+            color: #73819d;
+        }
+
+        .table-category,
+        .table-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .purple-table {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .table-status.pending {
+            background: #fff4d6;
+            color: #ba6f00;
+        }
+
+        .table-status.atencion {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .table-status.resuelto {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .table-action {
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2d6cdf, #3ab3c3);
+            color: #ffffff;
+            font-weight: 700;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 10px 18px rgba(52, 113, 225, 0.22);
+        }
+
+        .table-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 20px rgba(52, 113, 225, 0.26);
+        }
+
+        .table-action.eliminar {
+            background: #fdecec;
+            color: #d63b3b;
+            box-shadow: none;
+        }
+
+        .table-action.eliminar:hover {
+            background: #fbdada;
+        }
+
+        .modal-delete-button {
+            margin-top: 16px;
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #fff;
+            background: #d63b3b;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            .reports-table-card {
+                overflow-x: auto;
+            }
+
+            .my-reports-table {
+                min-width: 760px;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body class="home-body">
+
+
+    <!-- =========================
+         BARRA DE NAVEGACIÓN
+    ========================== -->
+
+    <header class="navbar">
+        <div class="navbar-left">
+            <img src="img/logo.png" class="logo">
+            <span class="logo-text">Zona Segura</span>
+        </div>
+        <nav class="navbar-links">
+            <a href="inicio.html" class="nav-link">🏠 Inicio</a>
+            <a href="mis-reportes.html" class="nav-link active">📋 Mis reportes</a>
+            <a href="mapa.html" class="nav-link">🗺️ Mapa</a>
+            <a href="reportes.html" class="nav-link">📍 Reportes cercanos</a>
+        </nav>
+        <a href="perfil.html" class="user-menu">
+            <div class="user-avatar">
+                👤
+            </div>
+            <span>Hola</span>
+            <span class="arrow">⌄</span>
+        </a>
+    </header>
+
+
+
+    <!-- =========================
+         CONTENIDO
+    ========================== -->
+
+    <main class="my-reports-container">
+
+
+        <!-- ENCABEZADO -->
+
+        <section class="my-reports-header">
+
+            <div>
+
+                <h1>
+                    Mis reportes
+                </h1>
+
+                <p>
+                    Consulta y da seguimiento a los
+                    incidentes que has registrado.
+                </p>
+
+            </div>
+
+
+            <button
+                class="new-report-button"
+                onclick="window.location.href='reporte.html'"
+            >
+                + Nuevo reporte
+            </button>
+
+        </section>
+
+
+
+        <!-- =========================
+             RESUMEN
+        ========================== -->
+
+        <section class="report-statistics">
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon total-stat">
+                    📋
+                </div>
+
+                <div>
+
+                    <span>
+                        Total de reportes
+                    </span>
+
+                    <strong id="statTotal">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon pending-stat">
+                    ⏳
+                </div>
+
+                <div>
+
+                    <span>
+                        Pendientes
+                    </span>
+
+                    <strong id="statPendientes">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon attention-stat">
+                    🔧
+                </div>
+
+                <div>
+
+                    <span>
+                        En atención
+                    </span>
+
+                    <strong id="statAtencion">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon solved-stat">
+                    ✓
+                </div>
+
+                <div>
+
+                    <span>
+                        Resueltos
+                    </span>
+
+                    <strong id="statResueltos">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =========================
+             FILTROS
+        ========================== -->
+
+        <section class="my-reports-toolbar">
+
+
+            <div class="my-report-search">
+
+                <span>
+                    🔎
+                </span>
+
+                <input
+                    type="text"
+                    id="myReportSearch"
+                    placeholder="Buscar en mis reportes..."
+                >
+
+            </div>
+
+
+            <select id="myStatusFilter">
+
+                <option value="all">
+                    Todos los estados
+                </option>
+
+                <option value="pendiente">
+                    Pendiente
+                </option>
+
+                <option value="atencion">
+                    En atención
+                </option>
+
+                <option value="resuelto">
+                    Resuelto
+                </option>
+
+            </select>
+
+
+        </section>
+
+
+
+        <!-- =========================
+             TABLA
+        ========================== -->
+
+        <section class="my-reports-table-section">
+
+            <div class="reports-table-card">
+
+                <table class="my-reports-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Incidente
+                            </th>
+
+                            <th>
+                                Categoría
+                            </th>
+
+                            <th>
+                                Ubicación
+                            </th>
+
+                            <th>
+                                Fecha
+                            </th>
+
+                            <th>
+                                Estado
+                            </th>
+
+                            <th>
+                                Acción
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="myReportsTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================
+             MENSAJE INFORMATIVO
+        ========================== -->
+
+        <section class="tracking-info">
+
+            <div class="tracking-icon">
+                🔔
+            </div>
+
+            <div>
+
+                <h3>
+                    Mantente informado
+                </h3>
+
+                <p>
+                    Podrás consultar el estado de tus reportes
+                    y conocer cuando exista una actualización.
+                </p>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+    <!-- =========================
+         MODAL DE DETALLES
+    ========================== -->
+
+    <div
+        id="reportModal"
+        class="report-modal"
+    >
+
+        <div class="report-modal-content">
+
+
+            <button
+                id="closeReportModal"
+                class="close-report-modal"
+            >
+                ×
+            </button>
+
+
+            <h2>
+                Detalles del reporte
+            </h2>
+
+
+            <div
+                id="reportDetails"
+                class="report-details"
+            ></div>
+
+            <button
+                id="eliminarDesdeModal"
+                class="modal-delete-button"
+            >
+                🗑️ Eliminar este reporte
+            </button>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+
+    <script type="module">
+
+    import {
+        db,
+        doc,
+        deleteDoc,
+        collection,
+        query,
+        where,
+        onSnapshot
+    } from "./firebase-config.js";
+
+    import { soloUsuarios } from "./autoridad-guard.js";
+
+    // =====================================
+    // REPORTES DEL USUARIO ACTUAL (Firestore, en tiempo real)
+    // =====================================
+
+    let reports = [];
+    let usuarioActual = null;
+
+
+    const table =
+        document.getElementById("myReportsTable");
+
+    const search =
+        document.getElementById("myReportSearch");
+
+    const status =
+        document.getElementById("myStatusFilter");
+
+    const counter =
+    document.getElementById("myReportCounter");
+
+    let reporteAbiertoId = null;
+
+
+    // =====================================
+    // ESCUCHAR "MIS REPORTES" EN TIEMPO REAL
+    // (solo los que yo creé: creadoPor == mi uid)
+    // =====================================
+
+    function suscribirMisReportes(uid) {
+
+        const q = query(collection(db, "reportes"), where("creadoPor", "==", uid));
+
+        onSnapshot(q, (snapshot) => {
+
+            reports = snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
+
+            // Ordenamos aquí en vez de en la consulta (evita tener que crear
+            // un índice compuesto en Firestore solo para esto).
+            reports.sort((a, b) => {
+                const ta = a.creadoEn && a.creadoEn.seconds ? a.creadoEn.seconds : 0;
+                const tb = b.creadoEn && b.creadoEn.seconds ? b.creadoEn.seconds : 0;
+                return tb - ta;
+            });
+
+            displayReports();
+
+        }, (error) => {
+
+            console.error("Error al escuchar mis reportes:", error);
+
+        });
+
+    }
+
+
+    // =====================================
+    // ACTUALIZAR TARJETAS DE RESUMEN
+    // =====================================
+
+    function actualizarEstadisticas() {
+
+        document.getElementById("statTotal").textContent =
+            reports.length;
+
+        document.getElementById("statPendientes").textContent =
+            reports.filter(r => r.status === "Pendiente").length;
+
+        document.getElementById("statAtencion").textContent =
+            reports.filter(r => r.status === "En atención").length;
+
+        document.getElementById("statResueltos").textContent =
+            reports.filter(r => r.status === "Resuelto").length;
+
+    }
+
+
+    // =====================================
+    // MOSTRAR REPORTES
+    // =====================================
+
+    function displayReports() {
+
+        table.innerHTML = "";
+
+
+        const searchValue =
+            search.value.toLowerCase();
+
+        const statusValue =
+            status.value;
+
+
+        let visible = 0;
+
+
+        reports.forEach(report => {
+
+
+            const categoryName =
+                getCategoryName(
+                    report.category
+                );
+
+
+            const categoryIcon =
+                getCategoryIcon(
+                    report.category
+                );
+
+
+            const matchesSearch =
+                report.description
+                    .toLowerCase()
+                    .includes(searchValue) ||
+
+                report.location
+                    .toLowerCase()
+                    .includes(searchValue);
+
+
+            const matchesStatus =
+                statusValue === "all" ||
+
+                report.status.toLowerCase() ===
+                statusValue;
+
+
+            if (
+                !matchesSearch ||
+                !matchesStatus
+            ) {
+
+                return;
+
+            }
+
+
+            visible++;
+
+
+            const row =
+                document.createElement("tr");
+
+
+            row.innerHTML = `
+
+                <td>
+
+                    <div class="incident-name">
+
+                        <div class="table-incident-icon">
+                            ${categoryIcon}
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                ${categoryName}
+                            </strong>
+
+                            <span>
+                                Reporte #${report.id}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    <span class="table-category purple-table">
+                        ${categoryName}
+                    </span>
+
+                </td>
+
+
+                <td>
+                    📍 ${report.location}
+                </td>
+
+
+                <td>
+                    ${report.date}
+                </td>
+
+
+                <td>
+
+                    <span class="table-status pending">
+                        ${report.status}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <div class="table-actions">
+
+                        <button
+                            class="table-action"
+                            onclick="viewReport('${report.id}')"
+                        >
+                            Ver →
+                        </button>
+
+                        <button
+                            class="table-action eliminar"
+                            onclick="eliminarReporte('${report.id}')"
+                            title="Eliminar reporte"
+                        >
+                            🗑️
+                        </button>
+
+                    </div>
+
+                </td>
+
+            `;
+
+
+            table.appendChild(row);
+
+        });
+
+
+        if (counter) {
+
+    counter.textContent =
+        `${visible} reportes`;
+
+}
+
+        actualizarEstadisticas();
+    }
+
+
+    // =====================================
+    // NOMBRE DE CATEGORÍA
+    // =====================================
+
+    function getCategoryName(category) {
+
+        const categories = {
+
+            baches:
+                "Baches",
+
+            calles:
+                "Calles en mal estado",
+
+            alumbrado:
+                "Alumbrado público",
+
+            basura:
+                "Basura acumulada",
+
+            agua:
+                "Fugas de agua",
+
+            seguridad:
+                "Zona peligrosa",
+
+            otros:
+                "Otros"
+
+        };
+
+
+        return categories[category] ||
+            "Otros";
+
+    }
+
+
+    // =====================================
+    // ICONO DE CATEGORÍA
+    // =====================================
+
+    function getCategoryIcon(category) {
+
+        const icons = {
+
+            baches:
+                "🚧",
+
+            calles:
+                "🛣️",
+
+            alumbrado:
+                "💡",
+
+            basura:
+                "🗑️",
+
+            agua:
+                "💧",
+
+            seguridad:
+                "⚠️",
+
+            otros:
+                "📌"
+
+        };
+
+
+        return icons[category] ||
+            "📌";
+
+    }
+
+
+    // =====================================
+    // BUSCADOR
+    // =====================================
+
+    search.addEventListener(
+        "input",
+        displayReports
+    );
+
+
+    // =====================================
+    // FILTRO DE ESTADO
+    // =====================================
+
+    status.addEventListener(
+        "change",
+        displayReports
+    );
+
+
+    // =====================================
+// ELIMINAR REPORTE
+// =====================================
+
+function eliminarReporte(id) {
+
+    const confirmado = confirm(
+        "¿Seguro que quieres eliminar este reporte? Esta acción no se puede deshacer."
+    );
+
+    if (!confirmado) {
+        return;
+    }
+
+    deleteDoc(doc(db, "reportes", id))
+        .then(() => {
+            // El onSnapshot va a actualizar "reports" y volver a pintar la tabla solo.
+
+            if (reporteAbiertoId === id) {
+                document.getElementById("reportModal").classList.remove("show");
+                reporteAbiertoId = null;
+            }
+        })
+        .catch((error) => {
+            console.error("No se pudo eliminar el reporte:", error);
+            alert("No se pudo eliminar el reporte: " + (error.message || error.code || error));
+        });
+
+}
+
+
+// Botón de eliminar dentro del modal de detalles
+document
+    .getElementById("eliminarDesdeModal")
+    .addEventListener("click", function () {
+        if (reporteAbiertoId) {
+            eliminarReporte(reporteAbiertoId);
+        }
+    });
+
+
+    // =====================================
+// VER DETALLES DEL REPORTE
+// =====================================
+
+function viewReport(id) {
+
+
+    const report =
+        reports.find(
+            item => item.id === id
+        );
+
+
+    if (!report) {
+
+        return;
+
+    }
+
+    reporteAbiertoId = id;
+
+
+    const modal =
+        document.getElementById(
+            "reportModal"
+        );
+
+
+    const details =
+        document.getElementById(
+            "reportDetails"
+        );
+
+
+    const categoryName =
+        getCategoryName(
+            report.category
+        );
+
+
+    let photoHTML = "";
+
+
+    if (report.photo) {
+
+        photoHTML = `
+
+            <div class="report-detail-item">
+
+                <strong>
+                    Fotografía de evidencia
+                </strong>
+
+                <img
+                    src="${report.photo}"
+                    class="report-detail-photo"
+                    alt="Fotografía del incidente"
+                >
+
+            </div>
+
+        `;
+
+    } else {
+
+        photoHTML = `
+
+            <div class="report-detail-item">
+
+                <strong>
+                    Fotografía de evidencia
+                </strong>
+
+                <div class="no-photo-message">
+                    Este reporte no tiene una fotografía adjunta.
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    details.innerHTML = `
+
+        <div class="report-detail-item">
+
+            <strong>
+                Número de reporte
+            </strong>
+
+            ${report.id}
+
+        </div>
+
+
+        <div class="report-detail-item">
+
+            <strong>
+                Categoría
+            </strong>
+
+            ${categoryName}
+
+        </div>
+
+
+        <div class="report-detail-item">
+
+            <strong>
+                Descripción
+            </strong>
+
+            ${report.description}
+
+        </div>
+
+
+        <div class="report-detail-item">
+
+            <strong>
+                Ubicación
+            </strong>
+
+            📍 ${report.location}
+
+        </div>
+
+
+        <div class="report-detail-item">
+
+            <strong>
+                Fecha
+            </strong>
+
+            ${report.date}
+
+        </div>
+
+
+        <div class="report-detail-item">
+
+            <strong>
+                Estado
+            </strong>
+
+            ${report.status}
+
+        </div>
+
+
+        ${photoHTML}
+
+    `;
+
+
+    modal.classList.add("show");
+
+}
+
+// =====================================
+// CERRAR MODAL
+// =====================================
+
+const closeReportModal =
+    document.getElementById(
+        "closeReportModal"
+    );
+
+
+closeReportModal.addEventListener(
+    "click",
+    function () {
+
+        document
+            .getElementById("reportModal")
+            .classList.remove("show");
+
+        reporteAbiertoId = null;
+
+    }
+);
+
+
+// Cerrar al hacer clic fuera
+
+document
+    .getElementById("reportModal")
+    .addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                event.target === this
+            ) {
+
+                this.classList.remove(
+                    "show"
+                );
+
+                reporteAbiertoId = null;
+
+            }
+
+        }
+    );
+
+
+    // =====================================
+    // INICIO: esperamos a saber quién inició sesión
+    // (y bloqueamos el paso si es una autoridad)
+    // antes de escuchar sus reportes.
+    // =====================================
+
+    soloUsuarios(({ user }) => {
+        usuarioActual = user;
+        console.log("🔍 DIAGNÓSTICO — mi UID actual es:", user.uid);
+        suscribirMisReportes(user.uid);
+    });
+
+    // Los botones de la tabla usan onclick="viewReport(...)" /
+    // onclick="eliminarReporte(...)" directamente en el HTML, así que
+    // los exponemos en window (un módulo no los hace globales por sí solo).
+    window.viewReport = viewReport;
+    window.eliminarReporte = eliminarReporte;
+
+</script>
+
+</body>
+
+</html>
