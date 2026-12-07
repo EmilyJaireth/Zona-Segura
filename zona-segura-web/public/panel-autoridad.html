@@ -8,7 +8,7 @@
 
     <title>Zona Segura - Panel de administrador</title>
 
-    <link rel="stylesheet" href="navbar.css?v=2">
+    <link rel="stylesheet" href="navbar.css?v=3">
     <link rel="stylesheet" href="home.css">
     <link rel="stylesheet" href="perfil.css">
     <link rel="stylesheet" href="estilos-firebase.css">
@@ -159,6 +159,56 @@
             border: 1px solid #d1d5db;
             border-radius: 8px;
             font-size: 14px;
+        }
+
+        /* Móvil: la tarjeta se apila (foto arriba, contenido abajo)
+           y los controles de asignación ocupan todo el ancho */
+        @media (max-width: 600px) {
+            .authority-header h1 {
+                font-size: 1.6rem;
+            }
+
+            .report-card {
+                flex-direction: column;
+                gap: 12px;
+                padding: 14px;
+            }
+
+            img.report-card-photo {
+                width: 100%;
+                height: 180px;
+            }
+
+            div.report-card-photo {
+                display: none;
+            }
+
+            .report-card-top {
+                flex-direction: column-reverse;
+                gap: 8px;
+            }
+
+            .report-card-top h3 {
+                overflow-wrap: anywhere;
+            }
+
+            .report-meta {
+                overflow-wrap: anywhere;
+            }
+
+            .report-card-assign .input-nota {
+                flex: 1 1 100%;
+                min-width: 0;
+            }
+
+            .report-card-assign select,
+            .report-card-assign button {
+                flex: 1 1 auto;
+            }
+
+            .filtros-panel select {
+                width: 100%;
+            }
         }
     </style>
 
