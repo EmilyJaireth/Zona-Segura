@@ -615,6 +615,9 @@
 
     import { soloUsuarios } from "./autoridad-guard.js";
 
+    // Clase del badge y valor del filtro de cada estado (con tests en ../tests)
+    import { getStatusClass, getStatusFilterValue } from "./estado-reporte.js";
+
     // =====================================
     // REPORTES DEL USUARIO ACTUAL (Firestore, en tiempo real)
     // =====================================
@@ -853,45 +856,6 @@
 }
 
         actualizarEstadisticas();
-    }
-
-
-    // =====================================
-    // CLASE CSS DEL ESTADO
-    // =====================================
-
-    // Antes todas las filas usaban "pending", por eso "En atención"
-    // y "Resuelto" también se veían en amarillo.
-    function getStatusClass(status) {
-
-        const statusClasses = {
-            "Pendiente": "pending",
-            "En atención": "atencion",
-            "Resuelto": "resuelto"
-        };
-
-        return statusClasses[status] || "pending";
-
-    }
-
-
-    // =====================================
-    // VALOR DEL FILTRO DE ESTADO
-    // =====================================
-
-    // Traduce el estado guardado al value de las opciones de
-    // #myStatusFilter. Antes se comparaba status.toLowerCase(), y
-    // "en atención" nunca coincidía con "atencion" (tilde y "en").
-    function getStatusFilterValue(status) {
-
-        const filterValues = {
-            "Pendiente": "pendiente",
-            "En atención": "atencion",
-            "Resuelto": "resuelto"
-        };
-
-        return filterValues[status] || status.toLowerCase();
-
     }
 
 
