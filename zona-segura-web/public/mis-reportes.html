@@ -13,7 +13,7 @@
 
     <link rel="stylesheet" href="navbar.css?v=3">
     <link rel="stylesheet" href="home.css">
-    <link rel="stylesheet" href="mis-reportes.css">
+    <link rel="stylesheet" href="mis-reportes.css?v=2">
     <link rel="stylesheet" href="estilos-firebase.css">
 
     <style>
@@ -225,23 +225,28 @@
                 min-width: 0;
             }
 
-            .my-reports-table tbody td:nth-child(1) { grid-row: 1; grid-column: 1 / -1; }
-            .my-reports-table tbody td:nth-child(2) { grid-row: 2; grid-column: 1; }
-            .my-reports-table tbody td:nth-child(5) { grid-row: 2; grid-column: 2; justify-self: end; }
-            .my-reports-table tbody td:nth-child(3) {
+            /* Cada celda se ubica por su clase (no por su posición),
+               así agregar o reordenar columnas no rompe las tarjetas */
+            .my-reports-table tbody .cell-incident { grid-row: 1; grid-column: 1 / -1; }
+            .my-reports-table tbody .cell-category { grid-row: 2; grid-column: 1; }
+            .my-reports-table tbody .cell-status { grid-row: 2; grid-column: 2; justify-self: end; }
+            .my-reports-table tbody .cell-location {
                 grid-row: 3;
                 grid-column: 1 / -1;
                 font-size: 0.9rem;
                 color: #5d6a85;
                 overflow-wrap: anywhere;
             }
-            .my-reports-table tbody td:nth-child(4) {
+            .my-reports-table tbody .cell-date {
                 grid-row: 4;
                 grid-column: 1;
                 font-size: 0.85rem;
                 color: #73819d;
             }
-            .my-reports-table tbody td:nth-child(6) { grid-row: 4; grid-column: 2; justify-self: end; }
+            /* Sin encabezados visibles, el ícono identifica la fecha
+               (la ubicación ya lleva 📍) */
+            .my-reports-table tbody .cell-date::before { content: "📅 "; }
+            .my-reports-table tbody .cell-actions { grid-row: 4; grid-column: 2; justify-self: end; }
 
             .incident-name {
                 min-width: 0;
@@ -755,7 +760,7 @@
 
             row.innerHTML = `
 
-                <td>
+                <td class="cell-incident">
 
                     <div class="incident-name">
 
@@ -780,7 +785,7 @@
                 </td>
 
 
-                <td>
+                <td class="cell-category">
 
                     <span class="table-category purple-table">
                         ${categoryName}
@@ -789,26 +794,26 @@
                 </td>
 
 
-                <td>
+                <td class="cell-location">
                     📍 ${report.location}
                 </td>
 
 
-                <td>
+                <td class="cell-date">
                     ${report.date}
                 </td>
 
 
-                <td>
+                <td class="cell-status">
 
-                    <span class="table-status pending">
+                    <span class="table-status ${getStatusClass(report.status)}">
                         ${report.status}
                     </span>
 
                 </td>
 
 
-                <td>
+                <td class="cell-actions">
 
                     <div class="table-actions">
 
@@ -847,6 +852,25 @@
 }
 
         actualizarEstadisticas();
+    }
+
+
+    // =====================================
+    // CLASE CSS DEL ESTADO
+    // =====================================
+
+    // Antes todas las filas usaban "pending", por eso "En atención"
+    // y "Resuelto" también se veían en amarillo.
+    function getStatusClass(status) {
+
+        const statusClasses = {
+            "Pendiente": "pending",
+            "En atención": "atencion",
+            "Resuelto": "resuelto"
+        };
+
+        return statusClasses[status] || "pending";
+
     }
 
 
