@@ -483,6 +483,11 @@ body {
     width: 46px;
     height: 46px;
   }
+
+  /* Evita que el texto del logo se encime con los links en tablet */
+  .logo-text {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
@@ -491,12 +496,12 @@ body {
     row-gap: 8px;
   }
 
+  /* Los links bajan a su propia fila y se acomodan en varias
+     líneas para que todos queden visibles */
   .navbar-links {
     order: 3;
     width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
+    flex-wrap: wrap;
   }
 
   .nav-link {

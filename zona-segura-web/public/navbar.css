@@ -82,9 +82,11 @@
 
 /* =========================================
    RESPONSIVE
-   El navbar pasa a 2 filas: arriba logo + usuario,
-   abajo los links en una tira que se puede
-   deslizar horizontalmente si no caben todos.
+   Tablet: se oculta el texto del logo para que no
+   se encime con los links.
+   Móvil: el navbar pasa a 2 filas (logo + usuario
+   arriba, links abajo) y los links se acomodan en
+   varias líneas para que todos queden visibles.
 ========================================= */
 
 @media (max-width: 900px) {
@@ -95,6 +97,10 @@
   .navbar-left .logo {
     width: 46px;
     height: 46px;
+  }
+
+  .logo-text {
+    display: none;
   }
 }
 
@@ -107,14 +113,7 @@
   .navbar-links {
     order: 3;
     width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-    scrollbar-width: thin;
-  }
-
-  .navbar-links::-webkit-scrollbar {
-    height: 4px;
+    flex-wrap: wrap;
   }
 
   .nav-link {

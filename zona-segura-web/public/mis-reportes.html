@@ -11,7 +11,7 @@
 
     <title>Zona Segura - Mis reportes</title>
 
-    <link rel="stylesheet" href="navbar.css?v=2">
+    <link rel="stylesheet" href="navbar.css?v=3">
     <link rel="stylesheet" href="home.css">
     <link rel="stylesheet" href="mis-reportes.css">
     <link rel="stylesheet" href="estilos-firebase.css">
@@ -182,13 +182,74 @@
             cursor: pointer;
         }
 
+        /* En tablet y móvil la tabla se convierte en tarjetas:
+           fila 1: incidente · fila 2: categoría + estado ·
+           fila 3: ubicación · fila 4: fecha + acciones */
         @media (max-width: 900px) {
             .reports-table-card {
-                overflow-x: auto;
+                padding: 4px 12px 16px;
             }
 
-            .my-reports-table {
-                min-width: 760px;
+            .my-reports-table,
+            .my-reports-table tbody {
+                display: block;
+            }
+
+            .my-reports-table thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap;
+            }
+
+            .my-reports-table tbody tr {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 12px;
+                align-items: center;
+                margin-top: 14px;
+                padding: 16px;
+                border: 1px solid #eef2f8;
+                border-radius: 18px;
+            }
+
+            .my-reports-table tbody td,
+            .my-reports-table tbody td:first-child,
+            .my-reports-table tbody td:last-child {
+                display: block;
+                padding: 0;
+                border: none;
+                border-radius: 0;
+                min-width: 0;
+            }
+
+            .my-reports-table tbody td:nth-child(1) { grid-row: 1; grid-column: 1 / -1; }
+            .my-reports-table tbody td:nth-child(2) { grid-row: 2; grid-column: 1; }
+            .my-reports-table tbody td:nth-child(5) { grid-row: 2; grid-column: 2; justify-self: end; }
+            .my-reports-table tbody td:nth-child(3) {
+                grid-row: 3;
+                grid-column: 1 / -1;
+                font-size: 0.9rem;
+                color: #5d6a85;
+                overflow-wrap: anywhere;
+            }
+            .my-reports-table tbody td:nth-child(4) {
+                grid-row: 4;
+                grid-column: 1;
+                font-size: 0.85rem;
+                color: #73819d;
+            }
+            .my-reports-table tbody td:nth-child(6) { grid-row: 4; grid-column: 2; justify-self: end; }
+
+            .incident-name {
+                min-width: 0;
+            }
+
+            .table-category {
+                white-space: normal;
+                text-align: left;
             }
         }
     </style>

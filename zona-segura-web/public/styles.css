@@ -1778,13 +1778,16 @@ body {
         gap: 10px;
     }
 
+    /* flex-basis 100% (no solo width) para que los links bajen
+       a su propia fila; con flex: 1 se quedaban comprimidos junto
+       al logo. Se acomodan en varias líneas si no caben. */
     .navbar-links {
 
         order: 3;
 
-        width: 100%;
+        flex: 1 1 100%;
 
-        overflow-x: auto;
+        flex-wrap: wrap;
 
         justify-content: flex-start;
     }

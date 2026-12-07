@@ -347,4 +347,11 @@
     height: 44px;
   }
 
+  /* En columna, flex: 1 colapsaba la altura del buscador */
+  .my-report-search {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+  }
+
 }
