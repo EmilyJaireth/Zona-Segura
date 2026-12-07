@@ -737,7 +737,7 @@
             const matchesStatus =
                 statusValue === "all" ||
 
-                report.status.toLowerCase() ===
+                getStatusFilterValue(report.status) ===
                 statusValue;
 
 
@@ -870,6 +870,26 @@
         };
 
         return statusClasses[status] || "pending";
+
+    }
+
+
+    // =====================================
+    // VALOR DEL FILTRO DE ESTADO
+    // =====================================
+
+    // Traduce el estado guardado al value de las opciones de
+    // #myStatusFilter. Antes se comparaba status.toLowerCase(), y
+    // "en atención" nunca coincidía con "atencion" (tilde y "en").
+    function getStatusFilterValue(status) {
+
+        const filterValues = {
+            "Pendiente": "pendiente",
+            "En atención": "atencion",
+            "Resuelto": "resuelto"
+        };
+
+        return filterValues[status] || status.toLowerCase();
 
     }
 
