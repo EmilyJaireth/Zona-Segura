@@ -1,0 +1,73 @@
+/* =====================================
+   ZONA SEGURA — Navbar en móvil
+   Se carga después de navbar.css, mapa.css
+   y styles.css en todas las páginas con navbar,
+   para que el menú móvil sea igual en todas.
+
+   Móvil: los links quedan en una sola fila de
+   columnas iguales, con el ícono arriba y el
+   texto abajo. "Reportes cercanos" se muestra
+   como "Cercanos" para que entre.
+   ===================================== */
+
+.nav-label-short {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .navbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .navbar .user-menu {
+    margin-left: auto;
+  }
+
+  .navbar .navbar-links {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: stretch;
+    gap: 4px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .navbar .nav-link {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .navbar .nav-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  /* El texto largo sigue disponible para lectores de pantalla */
+  .navbar .nav-label-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .navbar .nav-label-short {
+    display: inline;
+  }
+}

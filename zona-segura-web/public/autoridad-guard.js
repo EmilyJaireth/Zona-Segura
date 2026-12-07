@@ -37,6 +37,27 @@
 
 import { auth, db, onAuthStateChanged, doc, getDoc } from "./firebase-config.js";
 
+
+// Convierte el link "Inicio" del navbar en "Panel" para una autoridad.
+// Respeta la estructura ícono + texto (<span class="nav-icon"> y
+// <span class="nav-label">) que usa el navbar en móvil; si el link no
+// la tiene, reemplaza el texto completo como antes.
+export function convertirEnLinkPanel(elemento) {
+
+    elemento.setAttribute("href", "panel-autoridad.html");
+
+    const icono = elemento.querySelector(".nav-icon");
+    const etiqueta = elemento.querySelector(".nav-label");
+
+    if (icono && etiqueta) {
+        icono.textContent = "🛠️";
+        etiqueta.textContent = "Panel";
+    } else {
+        elemento.textContent = "🛠️ Panel";
+    }
+
+}
+
 export function protegerYObtenerRol(callback) {
 
     onAuthStateChanged(auth, async (user) => {
@@ -65,10 +86,7 @@ export function protegerYObtenerRol(callback) {
 
                 document
                     .querySelectorAll("[data-inicio-link]")
-                    .forEach((elemento) => {
-                        elemento.setAttribute("href", "panel-autoridad.html");
-                        elemento.textContent = "🛠️ Panel";
-                    });
+                    .forEach(convertirEnLinkPanel);
 
                 document.body.classList.add("es-autoridad");
 
