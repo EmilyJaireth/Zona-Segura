@@ -1,0 +1,12 @@
+{
+  "name": "zona-segura-web",
+  "private": true,
+  "type": "module",
+  "description": "Zona Segura static web app (served from public/ by Firebase Hosting).",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
